@@ -46,6 +46,7 @@ Also in [`codex/`](codex/): a [config example](codex/config.example.toml), [Git 
 ## Using it
 
 For Claude Code, paste [install-prompt.md](claude/install-prompt.md) into a session. It shows a plan and waits for your approval before writing anything.
+For Codex, paste the [Codex install prompt](codex/install-prompt.md) into a session to choose modules and approve the install plan.
 
 Why each model and effort level was picked, with sources: [docs/model-routing.md](docs/model-routing.md).
 
