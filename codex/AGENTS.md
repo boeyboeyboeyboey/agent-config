@@ -137,6 +137,25 @@ Ask before destructive or external actions outside git: deleting files outside a
 folder, deploying, adding or upgrading dependencies or changing lockfiles in a shared
 repo, or posting to GitHub or other external services.
 
+## Project wiki (all agents)
+
+Ongoing projects keep their knowledge in `wiki/` (Karpathy's LLM Wiki pattern): short,
+linked pages the agent maintains, built from raw sources that stay where they are.
+
+- If `wiki/index.md` exists, read it, `wiki/SCHEMA.md` and the last five `wiki/log.md`
+  entries (full text: `awk '/^## \[/{n++} {e[n]=e[n] $0 "\n"} END{for(i=n-4;i<=n;i++) if(i>0) printf "%s", e[i]}' wiki/log.md`) before any task. Open only the pages
+  the task needs. Brief subagents with page paths, not pasted context.
+- The main agent reads and records. Subagents get page paths in their brief, report
+  new facts back, and edit wiki pages only when that is their assigned task.
+- Raw sources win. When a page and a raw source disagree, fix the page or list the
+  conflict on it; never edit a raw source to match the wiki.
+- Keep it current: read `~/.codex/skills/wiki-record/SKILL.md` for every confirmed
+  fact, decision or correction, `~/.codex/skills/wiki-ingest/SKILL.md` for new sources
+  and `~/.codex/skills/wiki-lint/SKILL.md` for drift checks. In wiki projects a handover is a `wiki/log.md` entry, not a file.
+- New ongoing projects get a wiki via `~/.codex/skills/wiki-init/SKILL.md` (also run by
+  `project-agent-setup`).
+  Scratch folders and one-off tasks don't. Existing projects are ported only when I ask.
+
 ## Delegation and context protection
 
 Keep architecture, plans, trade-offs, task decomposition, difficult cross-cutting

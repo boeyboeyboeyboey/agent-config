@@ -43,7 +43,7 @@ extension.
 - Project CLAUDE.md. If the working folder is a real project with no project-level
   CLAUDE.md, and the work looks ongoing (not a one-off question, a scratch or temp
   folder, or someone else's repo), offer once to create one with the `init-project`
-  skill.
+  skill, which also sets up the project wiki (`wiki-init`).
 
 Subagents: this section governs how the main agent talks to me. Report your findings
 plainly, including problems with the task you were given, but don't stop to debate it.
@@ -70,6 +70,24 @@ so I can rotate it.
 Ask before destructive or external actions outside git: deleting files outside a temp
 folder, deploying, adding or upgrading dependencies or changing lockfiles in a shared
 repo, or posting to GitHub or other external services.
+
+## Project wiki (all agents)
+
+Ongoing projects keep their knowledge in `wiki/` (Karpathy's LLM Wiki pattern): short,
+linked pages the agent maintains, built from raw sources that stay where they are.
+- If `wiki/index.md` exists, read it, `wiki/SCHEMA.md` and the last five `wiki/log.md`
+  entries before any task (a SessionStart hook loads the index and log for the main
+  agent). Open only the pages the task needs. Brief subagents with page paths, not
+  pasted context.
+- The main agent reads and records. Subagents get page paths in their brief, report
+  new facts back, and edit wiki pages only when that is their assigned task.
+- Raw sources win. When a page and a raw source disagree, fix the page or list the
+  conflict on it; never edit a raw source to match the wiki.
+- Keep it current: record every confirmed fact, decision or correction with
+  `wiki-record`, take in new sources with `wiki-ingest`, and check drift with
+  `wiki-lint`. In wiki projects a handover is a `wiki/log.md` entry, not a new file.
+- New ongoing projects get a wiki via `wiki-init`. Scratch folders and one-off tasks
+  don't. Existing projects are ported only when I ask.
 
 ## Repository inspection (all agents)
 

@@ -22,3 +22,6 @@ description: Create a project-level CLAUDE.md for a real, ongoing project that d
    mark those 'inspected, not run'. Show the user the draft before saving. In a shared
    git repo, add it to `.git/info/exclude` rather than committing it, unless the user
    says otherwise.
+5. Set up the project wiki with the `wiki-init` skill. The CLAUDE.md keeps commands,
+   conventions and guardrails; project knowledge (decisions, entities, status, history)
+   goes in `wiki/`, and CLAUDE.md links `wiki/index.md` and `wiki/SCHEMA.md`.

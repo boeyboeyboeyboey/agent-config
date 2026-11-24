@@ -41,3 +41,10 @@ the draft to the user before saving it. In a shared git repository, add the new
 `AGENTS.md` to `.git/info/exclude` rather than committing it, unless the user says
 otherwise. Do not commit or make other repository changes without
 specific authorization.
+
+## Project wiki
+
+After the AGENTS.md is approved, set up the project wiki with
+`~/.codex/skills/wiki-init/SKILL.md`. AGENTS.md keeps commands, conventions and
+guardrails; project knowledge (decisions, entities, status, history) goes in `wiki/`, and
+AGENTS.md links `wiki/index.md` and `wiki/SCHEMA.md`.

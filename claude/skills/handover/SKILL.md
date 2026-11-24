@@ -3,8 +3,14 @@ name: handover
 description: Write a handover file and a kickoff prompt so a fresh chat can continue the current work. Use when the user asks for a handover or accepts an offer of one (offers are made at about 60% context or when a milestone is finished).
 ---
 
-Write the handover in the project's handover folder if it has one (e.g.
-`.local-handover/`), otherwise in the working folder.
+If the project has `wiki/index.md`, the handover goes in the wiki instead of a new file:
+follow the `wiki-record` skill (log entry with `Next:` bullets, pages and index updated),
+then give the kickoff prompt in your reply, pointing to `wiki/index.md` and that log entry.
+The sections below still define what the log entry covers. A user can still ask for a
+standalone file, e.g. for another tool or repo.
+
+Otherwise, write the handover in the project's handover folder if it has one (e.g.
+`.local-handover/`), or else in the working folder.
 
 The handover file covers:
 - Current state: what exists and works now.

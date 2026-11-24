@@ -11,7 +11,13 @@ one without that trigger and acceptance.
 
 ## Write the handover
 
-Use the project's established handover folder if one exists; otherwise use
+If the project has `wiki/index.md`, write the handover into the wiki instead of a new
+file: follow `~/.codex/skills/wiki-record/SKILL.md` (a `wiki/log.md` entry with `Next:`
+bullets, affected pages and the index updated), then give the kickoff prompt pointing to
+`wiki/index.md` and that log entry. The list below still defines what the entry covers.
+Write a standalone file only if the user asks for one.
+
+Otherwise, use the project's established handover folder if one exists; otherwise use
 `.local-handover/`. Make the handover useful to a fresh chat with no prior context. Cover:
 
 - Current state and the user's objective

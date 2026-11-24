@@ -25,5 +25,18 @@
     "commit": "",
     "pr": ""
   },
-  "includeCoAuthoredBy": false
+  "includeCoAuthoredBy": false,
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/hooks/wiki_session_start.py\"; [ -f \"$f\" ] || exit 0; python3 -I \"$f\""
+          }
+        ]
+      }
+    ]
+  }
 }

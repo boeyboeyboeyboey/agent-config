@@ -10,8 +10,8 @@ before writing any files, including scratch files and backups.
 
 ## Step 1. Inspect read-only
 
-Inspect `~/.codex/AGENTS.md`, `~/.codex/config.toml`, `~/.codex/rules/` and
-`~/.codex/skills/`. Skip auth files, backups and system skills. Check for conflicting
+Inspect `~/.codex/AGENTS.md`, `~/.codex/config.toml`, `~/.codex/rules/`,
+`~/.codex/skills/`, and `~/.codex/hooks/`. Skip auth files, backups and system skills. Check for conflicting
 instructions, existing config keys or incompatible TOML tables, overlapping rules
 across rule files, and same-name skills. Flag symlinks or paths that resolve outside
 `~/.codex/` and leave those paths out of the plan. If the session uses a different
@@ -49,6 +49,7 @@ skill or replace its `SKILL.md` with approval in step 3.
 | C1 | Off | Main `model` and `model_reasoning_effort`. Confirm both before adding. |
 | C2 | Off | `sandbox_mode` from the config example. |
 | C3 | Off | `[agents]` default subagent model and effort, concurrency and depth. Confirm support in this client before adding. |
+| W1 | On | Project wiki for ongoing projects. Creates nothing until `wiki-init` runs in a project. Installs four wiki skills, a SessionStart hook and two `config.toml` keys, plus the wiki parts of AGENTS.md. The project-agent-setup part needs S3 and the handover part needs S2. |
 
 Ask which models, reasoning efforts and subagent controls this client and account
 actually offer, and which main model and effort I want to use. The source model IDs
@@ -80,6 +81,7 @@ inputs change before the first write, show the revised plan and ask again.
   tables, comments and unrelated settings. If an existing value differs, show the
   key and keep its value. If a model and effort would form an unsupported pair or a
   table has an incompatible shape, skip the affected additions and explain why.
+- For W1, add `project_doc_max_bytes` only if no top-level key exists, and place it before the first table header. Append the `[[hooks.SessionStart]]` block only if no identical one exists, and keep existing hooks. Ask before replacing a different existing `~/.codex/hooks/wiki_session_start.py`. Install the wiki skills as copies, not symlinks. Include the wiki parts of AGENTS.md, project-agent-setup and handover only with W1, and the project-agent-setup part only with S3.
 - Keep existing rules and skip duplicate rules. Add the selected source rules to
   `rules/default.rules` only where they can coexist with the effective policy.
   Report overlapping rules with different decisions and ask which incoming rules
@@ -113,7 +115,9 @@ inputs change before the first write, show the revised plan and ask again.
    failures or skipped steps. If a write fails, stop and list any partial changes.
    Explain how to undo the install by restoring each changed existing file from its
    backup and removing only the new files listed in the report. Ask me to start a
-   fresh Codex session to use the installed instructions.
+   fresh Codex session to use the installed instructions. If W1 was applied, check that
+   `~/.codex/hooks/wiki_session_start.py` exists and `[[hooks.SessionStart]]` with that
+   script appears once in `config.toml`, then tell me that Codex asks me to trust the new SessionStart hook before it runs.
 
 ---
 
@@ -263,6 +267,26 @@ messages or PR descriptions.
 Ask before destructive or external actions outside git: deleting files outside a temp
 folder, deploying, adding or upgrading dependencies or changing lockfiles in a shared
 repo, or posting to GitHub or other external services.
+
+<!-- W1 -->
+## Project wiki (all agents)
+
+Ongoing projects keep their knowledge in `wiki/` (Karpathy's LLM Wiki pattern): short,
+linked pages the agent maintains, built from raw sources that stay where they are.
+
+- If `wiki/index.md` exists, read it, `wiki/SCHEMA.md` and the last five `wiki/log.md`
+  entries (full text: `awk '/^## \[/{n++} {e[n]=e[n] $0 "\n"} END{for(i=n-4;i<=n;i++) if(i>0) printf "%s", e[i]}' wiki/log.md`) before any task. Open only the pages
+  the task needs. Brief subagents with page paths, not pasted context.
+- The main agent reads and records. Subagents get page paths in their brief, report
+  new facts back, and edit wiki pages only when that is their assigned task.
+- Raw sources win. When a page and a raw source disagree, fix the page or list the
+  conflict on it; never edit a raw source to match the wiki.
+- Keep it current: read `~/.codex/skills/wiki-record/SKILL.md` for every confirmed
+  fact, decision or correction, `~/.codex/skills/wiki-ingest/SKILL.md` for new sources
+  and `~/.codex/skills/wiki-lint/SKILL.md` for drift checks. In wiki projects a handover is a `wiki/log.md` entry, not a file.
+- New ongoing projects get a wiki via `~/.codex/skills/wiki-init/SKILL.md` (also run by
+  `project-agent-setup`).
+  Scratch folders and one-off tasks don't. Existing projects are ported only when I ask.
 
 ## Delegation and context protection
 
@@ -547,6 +571,13 @@ one without that trigger and acceptance.
 
 ## Write the handover
 
+<!-- W1. Insert the paragraph below and begin the next sentence with "Otherwise, use the". Without W1, omit both. -->
+If the project has `wiki/index.md`, write the handover into the wiki instead of a new
+file: follow `~/.codex/skills/wiki-record/SKILL.md` (a `wiki/log.md` entry with `Next:`
+bullets, affected pages and the index updated), then give the kickoff prompt pointing to
+`wiki/index.md` and that log entry. The list below still defines what the entry covers.
+Write a standalone file only if the user asks for one.
+
 Use the project's established handover folder if one exists; otherwise use
 `.local-handover/`. Make the handover useful to a fresh chat with no prior context. Cover:
 
@@ -618,6 +649,14 @@ the draft to the user before saving it. In a shared git repository, add the new
 `AGENTS.md` to `.git/info/exclude` rather than committing it, unless the user says
 otherwise. Do not commit or make other repository changes without
 specific authorization.
+<!-- W1 -->
+
+## Project wiki
+
+After the AGENTS.md is approved, set up the project wiki with
+`~/.codex/skills/wiki-init/SKILL.md`. AGENTS.md keeps commands, conventions and
+guardrails; project knowledge (decisions, entities, status, history) goes in `wiki/`, and
+AGENTS.md links `wiki/index.md` and `wiki/SCHEMA.md`.
 ~~~~
 
 ## `~/.codex/skills/writing/SKILL.md`
@@ -673,6 +712,187 @@ Exception: a word on this list is fine when it's the precise technical term (a r
 estimator, a landscape survey).
 ~~~~
 
+## `~/.codex/skills/wiki-init/SKILL.md (W1)`
+
+~~~~markdown
+---
+name: wiki-init
+description: Set up a project wiki (wiki/index.md, wiki/log.md, wiki/SCHEMA.md) for a real, ongoing project. Use when starting a new ongoing project, when init-project (Claude) or project-agent-setup (Codex) runs, or when the user asks to add or port a project to the wiki.
+---
+
+# Set up a project wiki
+
+The wiki is a folder of short, linked markdown pages that agents read instead of re-deriving context. Raw sources stay where they are; the agent maintains the wiki. Skip this for scratch folders, one-off questions and throwaway prototypes.
+
+## Layout
+
+```
+wiki/
+  SCHEMA.md     # rules for this project's wiki: raw sources, page types, who owns which fact
+  index.md      # catalog: one line per page, read first every session
+  log.md        # append-only: one entry per ingest, decision, update, query or lint
+  <pages>.md    # topic pages, in subfolders when there are more than about 10 of a kind
+```
+
+## Steps
+
+1. Confirm the project is ongoing, then ask the user for the 3–5 facts the files can't tell you (goal, deadline, constraints, what's off-limits). For an existing project, read the folder first (delegate the reading when you can).
+2. List the raw sources: files the wiki summarises but never replaces, such as briefs, specs, data, source code, saved pages and trackers. Raw sources win any disagreement with a page.
+3. Write `wiki/SCHEMA.md` (under ~60 lines):
+   - Purpose of the project, in one line.
+   - Raw sources: paths and what each is the authority for.
+   - Page types: e.g. `decisions.md`, `glossary.md`, `<entity>/<slug>.md`, `history/`.
+   - An ownership table: kind of fact → the page that owns it.
+   - Project rules for pages: privacy limits, citation style, what never goes in the wiki (secrets, credentials, personal IDs).
+4. Write `wiki/index.md`: frontmatter `updated:`, one line of purpose, then sections listing every page as `[path](path): one-line summary`. Keep it under ~100 lines; it's loaded into every session.
+5. Write `wiki/log.md` with the heading, the entry format line `## [YYYY-MM-DD] <ingest|decision|update|query|lint> | <title>`, and a first entry `decision | Wiki created`.
+6. Create only the pages you have real content for. Every fact cites its source: a relative link to the raw file, or `(user, YYYY-MM-DD)`.
+7. Point the project's agent files at the wiki. Add this to the project CLAUDE.md and AGENTS.md (create AGENTS.md only if the project is used with Codex):
+   > Project knowledge lives in `wiki/`. Read `wiki/index.md`, `wiki/SCHEMA.md` and the last five `wiki/log.md` entries before any task. Record confirmed facts with the wiki-record skill.
+8. In a Git repo, ask whether the wiki should be committed (the usual choice) or excluded via `.git/info/exclude`.
+
+## Page conventions
+- Frontmatter: `updated: YYYY-MM-DD`, plus `sources:` when the page summarises raw files.
+- A one-line summary under the title, then short bullets. End with `## Open conflicts` when sources disagree; quote both sides and don't resolve them yourself.
+- No secrets, tokens or personal identifiers.
+~~~~
+
+## `~/.codex/skills/wiki-record/SKILL.md (W1)`
+
+~~~~markdown
+---
+name: wiki-record
+description: Record a confirmed fact, decision, correction or progress update in the project wiki and log it. Use in any project with wiki/index.md whenever the user confirms or corrects something, approves wording or a design, finishes a milestone, or asks for a handover.
+---
+
+# Record in the wiki
+
+The wiki is maintained, not rebuilt. Each confirmed change lands on the page that owns it and gets one log line.
+
+1. Only record what the user confirmed or what a raw source shows. Never record a guess as fact.
+2. Find the owning page in `wiki/SCHEMA.md`'s ownership table. If no page owns this kind of fact, create one and add it to `wiki/index.md` (one line).
+3. Edit the page, update `updated:`, and cite the source: `(user, YYYY-MM-DD)` or a relative link to the raw file.
+   - If the fact contradicts the page, replace the old claim. Keep a one-line "was X until DATE" only when the history matters.
+   - If it contradicts a raw source, add it to the page's `## Open conflicts` and ask the user.
+4. User corrections about how agents should work or write go on the project's preferences page if the schema has one. Corrections that apply to every project belong in the user's global instructions or memory, not the wiki: propose that change to the user.
+5. Append to `wiki/log.md`:
+   ```
+   ## [YYYY-MM-DD] <update|decision|ingest|query> | <short title>
+   - <page>: <what changed>
+   ```
+6. For a milestone or handover, add `Next:` bullets to the log entry: the exact next step, open work as small stages with pass criteria, and what isn't verified. This replaces a separate handover file in wiki projects.
+7. Never write secrets, tokens or personal identifiers to the wiki.
+~~~~
+
+## `~/.codex/skills/wiki-ingest/SKILL.md (W1)`
+
+~~~~markdown
+---
+name: wiki-ingest
+description: Add a new source (document, page, dataset, brief, meeting notes, code area) to the project wiki. Use in any project with wiki/index.md when the user adds or points to a new source and wants it taken in, summarised or filed.
+---
+
+# Ingest a source into the wiki
+
+1. Keep the source as raw: save it under the project's raw-source location from `wiki/SCHEMA.md` if it isn't already there. Never edit it afterwards.
+2. Read it, or delegate the reading for long sources and ask for a distilled report with quotes and locations. Tell the user the 3–5 key takeaways and anything that contradicts the wiki.
+3. Write or update a summary page for the source (as the schema says), with a link to the raw file.
+4. Update every page the source affects: entities, concepts, decisions, comparisons. One source often touches 5–15 pages; touch only the ones with real new facts.
+5. Add contradictions to the affected pages' `## Open conflicts`, quoting both sides.
+6. Add new pages to `wiki/index.md` and update summaries whose meaning changed.
+7. Append to `wiki/log.md`: `## [YYYY-MM-DD] ingest | <source title>` with one bullet per page touched.
+8. Ingest one source at a time with the user watching, unless they ask for a batch.
+
+Good answers to the user's questions can be filed back too: if a query answer will be useful again (a comparison, an analysis), save it as a page, index it, and log `query | <title>`.
+~~~~
+
+## `~/.codex/skills/wiki-lint/SKILL.md (W1)`
+
+~~~~markdown
+---
+name: wiki-lint
+description: Health-check a project wiki against its raw sources and itself. Use when the user asks to check, refresh or clean up the wiki, before a milestone, or about weekly on active projects.
+---
+
+# Lint the wiki
+
+Report first. Fix only mechanical problems without asking; facts change only with the user's confirmation.
+
+## Checks
+1. Raw vs wiki: for each raw source in `wiki/SCHEMA.md`, sample the facts that pages cite and confirm they still match. List raw files changed since the citing page's `updated:` date.
+2. Links: every relative link in `wiki/**/*.md` resolves.
+3. Index: every page is listed in `wiki/index.md`, and every listed page exists (no orphans, no dead entries).
+4. Staleness: pages on active topics whose `updated:` date is older than 14 days.
+5. Gaps: concepts mentioned on several pages that have no page of their own; missing cross-links.
+6. Conflicts: collect every `## Open conflicts` item into one list for the user.
+7. Privacy: grep for secrets, tokens, emails, phone numbers and personal IDs.
+8. Size: `wiki/index.md` over ~100 lines, or any page over ~200 lines, gets a proposal to split it.
+9. Project-specific checks listed in `wiki/SCHEMA.md`.
+
+Delegate the reading and the scripted checks when the harness supports subagents.
+
+## Output
+A table: check, page, problem, proposed fix, with mechanical fixes (links, index entries) marked. After the user says yes, apply them, then log `## [YYYY-MM-DD] lint | <n> findings, <m> fixed`.
+~~~~
+
+## `~/.codex/hooks/wiki_session_start.py (W1)`
+
+~~~~python
+"""SessionStart hook (Claude Code; also usable by Codex): load a project wiki into context.
+
+If <project>/wiki/index.md exists, print it, the schema path, and the last five wiki/log.md
+entries. Prints nothing otherwise. Project dir: CLAUDE_PROJECT_DIR, else the hook's stdin
+"cwd", else the current directory.
+"""
+import json
+import os
+import re
+import sys
+
+
+def project_dir():
+    env = os.environ.get("CLAUDE_PROJECT_DIR")
+    if env:
+        return env
+    try:
+        data = json.loads(sys.stdin.read() or "{}")
+        if data.get("cwd"):
+            return data["cwd"]
+    except ValueError:
+        pass
+    return os.getcwd()
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+wiki = os.path.join(project_dir(), "wiki")
+index = read(os.path.join(wiki, "index.md"))
+if not index.strip():
+    sys.exit(0)
+
+entries = re.split(r"(?m)^(?=## \[)", read(os.path.join(wiki, "log.md")))[1:]
+index = index[:12000]
+lines = index.strip().splitlines()
+if len(lines) > 150:
+    lines = lines[:150] + ["", "(index truncated at 150 lines: run the wiki-lint skill to split it)"]
+
+print("# Project wiki (auto-loaded by the wiki SessionStart hook)")
+print("Read wiki/SCHEMA.md before editing the wiki. Open only the pages the task needs. "
+      "Record confirmed facts with the wiki-record skill; raw sources win over pages.\n")
+print("\n".join(lines))
+print("\n# Last five wiki/log.md entries\n")
+tail = "".join(entries[-5:]).strip() or "(no entries)"
+if len(tail) > 8000:
+    tail = tail[-8000:] + "\n(log tail cut to 8 KB)"
+print(tail)
+~~~~
+
 ## `~/.codex/rules/default.rules`
 
 ~~~~python
@@ -723,6 +943,23 @@ prefix_rule(
 # value at a fixed position. Those forms are intentionally not covered here.
 # Bare git stash, additional option combinations, and wrapped commands are also
 # outside these prefixes. The global Git authorization policy still applies.
+~~~~
+
+## `~/.codex/config.toml` additions (W1)
+
+Merge into `~/.codex/config.toml` under the step 3 TOML rule. Replace `<absolute home>` with the user's real absolute home path before writing.
+
+~~~~toml
+project_doc_max_bytes = 65536
+
+[[hooks.SessionStart]]
+matcher = "startup|resume|clear|compact"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "/usr/bin/python3 -I <absolute home>/.codex/hooks/wiki_session_start.py"
+timeout = 30
+statusMessage = "Loading project wiki"
 ~~~~
 
 ## `config.example.toml`

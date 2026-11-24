@@ -2,9 +2,22 @@
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 sandbox_mode = "workspace-write"
+# Default is 32 KiB; raised so a long global AGENTS.md plus a project AGENTS.md both fit.
+project_doc_max_bytes = 65536
 
 [agents]
 default_subagent_model = "gpt-6-luna"
 default_subagent_reasoning_effort = "high"
 max_concurrent_threads_per_session = 6
 max_depth = 1
+
+# Project wiki: prints wiki/index.md and recent wiki/log.md entries at session start.
+# Replace /Users/YOU with your absolute home path. Codex asks you to trust the hook first.
+[[hooks.SessionStart]]
+matcher = "startup|resume|clear|compact"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "/usr/bin/python3 -I /Users/YOU/.codex/hooks/wiki_session_start.py"
+timeout = 30
+statusMessage = "Loading project wiki"

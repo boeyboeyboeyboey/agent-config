@@ -8,7 +8,7 @@ You are setting up a global subagent workflow for me in Claude Code. Follow thes
 
 ## Step 1: Inspect (read-only)
 
-Inspect whether these exist and what they contain: `~/.claude/CLAUDE.md`, `~/.claude/settings.json`, `~/.claude/agents/`, `~/.claude/skills/`, and `~/.claude/rules/`. Do not create a backup yet. Report in 2–4 lines what exists and any same-name agents or conflicting instructions.
+Inspect whether these exist and what they contain: `~/.claude/CLAUDE.md`, `~/.claude/settings.json`, `~/.claude/agents/`, `~/.claude/skills/`, `~/.claude/rules/`, and `~/.claude/hooks/`. Do not create a backup yet. Report in 2–4 lines what exists and any same-name agents or conflicting instructions.
 
 ## Step 2: Choose modules
 
@@ -58,6 +58,9 @@ F. Settings questions
 - F1 Which model does your main session usually run on (Opus, Sonnet, other)? If you selected A3 or A4 and your main model costs no more than Sonnet, explain the smaller savings and suggest options.
 - F2 Any model or turn cap you want changed from the defaults?
 
+W. Project wiki (skills in `~/.claude/skills/`, hook in `~/.claude/hooks/`, merged into `settings.json` and `CLAUDE.md`)
+- W1 Karpathy LLM Wiki pattern for ongoing projects: `wiki-init`, `wiki-record`, `wiki-ingest` and `wiki-lint` skills, a SessionStart hook that loads `wiki/index.md` and recent log entries, and the "Project wiki" section of `CLAUDE.md`. Creates nothing until `wiki-init` runs in a project. Requires no other module; its `init-project` and `handover` steps apply only with E2 and E1. *(default: on)*
+
 ## Step 3: Confirm the plan
 
 Summarise in under 15 lines: files to create, files to modify (merge, not overwrite), selected rules, any dependencies/adaptations, and the backup location. Wait for my explicit OK before doing any writes, including making the backup.
@@ -72,19 +75,20 @@ Adaptation rules:
 - If an agent with the same name exists, ask whether to replace it or skip that agent before presenting the plan.
 - In `settings.json`, preserve all existing keys and permissions. For D2, add only the `permissions.ask` strings from the source block, deduplicating exact entries. For D3, select only `attribution` and `includeCoAuthoredBy` from that same full example JSON block; preserve unrelated existing values and merge safely.
 - After I approve the plan, back up every existing selected path that will be changed to `~/.claude/backup-<YYYY-MM-DD>/` before editing, preserving relative paths. If that folder exists, use `backup-<YYYY-MM-DD>-2`, then the next unused numeric suffix. Do not back up or modify unrelated files.
+- For W1, install the four wiki skills, the hook file, the `hooks.SessionStart` entry and the wiki section only when W1 is selected. Without W1, keep the E2 bullet ending in "skill.", and omit step 5 of `init-project` and the wiki paragraph of `handover`, which names `wiki-record`. Merge the hook entry into any existing `hooks.SessionStart` array, keep other hooks, and skip it if an identical entry exists. Ask before replacing a same-name skill or a different existing hook file.
 - Use the source blocks with the selected adaptations above. Scout never edits project files; it may write scratch PDFs to a temp folder to inspect PowerPoint or Keynote slides.
 
 ## Step 4: Install and verify
 
 1. After approval and backup, write selected source files, merging `CLAUDE.md` and `settings.json` as specified.
-2. Validate `settings.json` (`python3 -m json.tool` or `jq`), check each selected agent has valid frontmatter, check that dependencies are satisfied, and report the final `CLAUDE.md` line count.
+2. Validate `settings.json` (`python3 -m json.tool` or `jq`), check each selected agent has valid frontmatter, check that dependencies are satisfied, and report the final `CLAUDE.md` line count. With W1, also check that the hook file exists and its `SessionStart` entry appears once.
 3. Tell me what was installed by path, where the backup is, that it applies from the next new session, and how to undo it: restore backed-up paths, and remove only newly created paths listed in the plan. Do not claim checks you did not run.
 
 ---
 
 # Source text
 
-Use these files as written, except for removing unselected module sections and applying the selection-specific adaptation rules above. The settings block is one full example JSON object; D2 selects only `permissions.ask`, while D3 selects only `attribution` and `includeCoAuthoredBy`.
+Use these files as written, except for removing unselected module sections and applying the selection-specific adaptation rules above. The settings block is one full example JSON object; D2 selects only `permissions.ask`, while D3 selects only `attribution` and `includeCoAuthoredBy`. W1 selects only `hooks.SessionStart`.
 
 ## `~/.claude/agents/scout.md (A1)`
 
@@ -266,7 +270,7 @@ Report (no intro, max ~25 lines):
 - Not checked: anything you couldn't run, render or measure.
 ~~~~
 
-## `~/.claude/CLAUDE.md (B/C/D)`
+## `~/.claude/CLAUDE.md (B/C/D, W1)`
 
 ~~~~markdown
 <!-- always -->
@@ -327,6 +331,7 @@ extension.
   CLAUDE.md, and the work looks ongoing (not a one-off question, a scratch or temp
   folder, or someone else's repo), offer once to create one with the `init-project`
   skill.
+<!-- W1. With W1, change "skill." above to "skill, which also sets up the project wiki (`wiki-init`)." -->
 
 <!-- always -->
 Subagents: this section governs how the main agent talks to me. Report your findings
@@ -360,6 +365,25 @@ folder, deploying, adding or upgrading dependencies or changing lockfiles in a s
 repo, or posting to GitHub or other external services.
 
 <!-- C6 -->
+<!-- W1 -->
+## Project wiki (all agents)
+
+Ongoing projects keep their knowledge in `wiki/` (Karpathy's LLM Wiki pattern): short,
+linked pages the agent maintains, built from raw sources that stay where they are.
+- If `wiki/index.md` exists, read it, `wiki/SCHEMA.md` and the last five `wiki/log.md`
+  entries before any task (a SessionStart hook loads the index and log for the main
+  agent). Open only the pages the task needs. Brief subagents with page paths, not
+  pasted context.
+- The main agent reads and records. Subagents get page paths in their brief, report
+  new facts back, and edit wiki pages only when that is their assigned task.
+- Raw sources win. When a page and a raw source disagree, fix the page or list the
+  conflict on it; never edit a raw source to match the wiki.
+- Keep it current: record every confirmed fact, decision or correction with
+  `wiki-record`, take in new sources with `wiki-ingest`, and check drift with
+  `wiki-lint`. In wiki projects a handover is a `wiki/log.md` entry, not a new file.
+- New ongoing projects get a wiki via `wiki-init`. Scratch folders and one-off tasks
+  don't. Existing projects are ported only when I ask.
+
 ## Repository inspection (all agents)
 
 Prefer targeted searches (`Grep`/`Glob`, or `rg`/`find`) and narrow `offset`/`limit`
@@ -644,7 +668,20 @@ what was actually verified, and any material unresolved uncertainty.
     "commit": "",
     "pr": ""
   },
-  "includeCoAuthoredBy": false
+  "includeCoAuthoredBy": false,
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/hooks/wiki_session_start.py\"; [ -f \"$f\" ] || exit 0; python3 -I \"$f\""
+          }
+        ]
+      }
+    ]
+  }
 }
 ~~~~
 
@@ -656,8 +693,15 @@ name: handover
 description: Write a handover file and a kickoff prompt so a fresh chat can continue the current work. Use when the user asks for a handover or accepts an offer of one (offers are made at about 60% context or when a milestone is finished).
 ---
 
+<!-- W1. Insert the paragraph below and begin the next sentence with "Otherwise, write". Without W1, omit both. -->
+If the project has `wiki/index.md`, the handover goes in the wiki instead of a new file:
+follow the `wiki-record` skill (log entry with `Next:` bullets, pages and index updated),
+then give the kickoff prompt in your reply, pointing to `wiki/index.md` and that log entry.
+The sections below still define what the log entry covers. A user can still ask for a
+standalone file, e.g. for another tool or repo.
+
 Write the handover in the project's handover folder if it has one (e.g.
-`.local-handover/`), otherwise in the working folder.
+`.local-handover/`), or else in the working folder.
 
 The handover file covers:
 - Current state: what exists and works now.
@@ -706,6 +750,10 @@ description: Create a project-level CLAUDE.md for a real, ongoing project that d
    mark those 'inspected, not run'. Show the user the draft before saving. In a shared
    git repo, add it to `.git/info/exclude` rather than committing it, unless the user
    says otherwise.
+<!-- W1 -->
+5. Set up the project wiki with the `wiki-init` skill. The CLAUDE.md keeps commands,
+   conventions and guardrails; project knowledge (decisions, entities, status, history)
+   goes in `wiki/`, and CLAUDE.md links `wiki/index.md` and `wiki/SCHEMA.md`.
 ~~~~
 
 ## `~/.claude/rules/frontend.md (E3)`
@@ -1074,4 +1122,185 @@ pivotal, landscape, crucial, enhance, foster, garner, showcase, underscore, high
 with, and "Additionally" to open a sentence. Rewrite the sentence plainly instead of
 swapping in a synonym. Exception: a word on this list is fine when it's the precise
 technical term (a robust estimator, a landscape survey).
+~~~~
+
+## `~/.claude/skills/wiki-init/SKILL.md (W1)`
+
+~~~~markdown
+---
+name: wiki-init
+description: Set up a project wiki (wiki/index.md, wiki/log.md, wiki/SCHEMA.md) for a real, ongoing project. Use when starting a new ongoing project, when init-project (Claude) or project-agent-setup (Codex) runs, or when the user asks to add or port a project to the wiki.
+---
+
+# Set up a project wiki
+
+The wiki is a folder of short, linked markdown pages that agents read instead of re-deriving context. Raw sources stay where they are; the agent maintains the wiki. Skip this for scratch folders, one-off questions and throwaway prototypes.
+
+## Layout
+
+```
+wiki/
+  SCHEMA.md     # rules for this project's wiki: raw sources, page types, who owns which fact
+  index.md      # catalog: one line per page, read first every session
+  log.md        # append-only: one entry per ingest, decision, update, query or lint
+  <pages>.md    # topic pages, in subfolders when there are more than about 10 of a kind
+```
+
+## Steps
+
+1. Confirm the project is ongoing, then ask the user for the 3–5 facts the files can't tell you (goal, deadline, constraints, what's off-limits). For an existing project, read the folder first (delegate the reading when you can).
+2. List the raw sources: files the wiki summarises but never replaces, such as briefs, specs, data, source code, saved pages and trackers. Raw sources win any disagreement with a page.
+3. Write `wiki/SCHEMA.md` (under ~60 lines):
+   - Purpose of the project, in one line.
+   - Raw sources: paths and what each is the authority for.
+   - Page types: e.g. `decisions.md`, `glossary.md`, `<entity>/<slug>.md`, `history/`.
+   - An ownership table: kind of fact → the page that owns it.
+   - Project rules for pages: privacy limits, citation style, what never goes in the wiki (secrets, credentials, personal IDs).
+4. Write `wiki/index.md`: frontmatter `updated:`, one line of purpose, then sections listing every page as `[path](path): one-line summary`. Keep it under ~100 lines; it's loaded into every session.
+5. Write `wiki/log.md` with the heading, the entry format line `## [YYYY-MM-DD] <ingest|decision|update|query|lint> | <title>`, and a first entry `decision | Wiki created`.
+6. Create only the pages you have real content for. Every fact cites its source: a relative link to the raw file, or `(user, YYYY-MM-DD)`.
+7. Point the project's agent files at the wiki. Add this to the project CLAUDE.md and AGENTS.md (create AGENTS.md only if the project is used with Codex):
+   > Project knowledge lives in `wiki/`. Read `wiki/index.md`, `wiki/SCHEMA.md` and the last five `wiki/log.md` entries before any task. Record confirmed facts with the wiki-record skill.
+8. In a Git repo, ask whether the wiki should be committed (the usual choice) or excluded via `.git/info/exclude`.
+
+## Page conventions
+- Frontmatter: `updated: YYYY-MM-DD`, plus `sources:` when the page summarises raw files.
+- A one-line summary under the title, then short bullets. End with `## Open conflicts` when sources disagree; quote both sides and don't resolve them yourself.
+- No secrets, tokens or personal identifiers.
+~~~~
+
+## `~/.claude/skills/wiki-record/SKILL.md (W1)`
+
+~~~~markdown
+---
+name: wiki-record
+description: Record a confirmed fact, decision, correction or progress update in the project wiki and log it. Use in any project with wiki/index.md whenever the user confirms or corrects something, approves wording or a design, finishes a milestone, or asks for a handover.
+---
+
+# Record in the wiki
+
+The wiki is maintained, not rebuilt. Each confirmed change lands on the page that owns it and gets one log line.
+
+1. Only record what the user confirmed or what a raw source shows. Never record a guess as fact.
+2. Find the owning page in `wiki/SCHEMA.md`'s ownership table. If no page owns this kind of fact, create one and add it to `wiki/index.md` (one line).
+3. Edit the page, update `updated:`, and cite the source: `(user, YYYY-MM-DD)` or a relative link to the raw file.
+   - If the fact contradicts the page, replace the old claim. Keep a one-line "was X until DATE" only when the history matters.
+   - If it contradicts a raw source, add it to the page's `## Open conflicts` and ask the user.
+4. User corrections about how agents should work or write go on the project's preferences page if the schema has one. Corrections that apply to every project belong in the user's global instructions or memory, not the wiki: propose that change to the user.
+5. Append to `wiki/log.md`:
+   ```
+   ## [YYYY-MM-DD] <update|decision|ingest|query> | <short title>
+   - <page>: <what changed>
+   ```
+6. For a milestone or handover, add `Next:` bullets to the log entry: the exact next step, open work as small stages with pass criteria, and what isn't verified. This replaces a separate handover file in wiki projects.
+7. Never write secrets, tokens or personal identifiers to the wiki.
+~~~~
+
+## `~/.claude/skills/wiki-ingest/SKILL.md (W1)`
+
+~~~~markdown
+---
+name: wiki-ingest
+description: Add a new source (document, page, dataset, brief, meeting notes, code area) to the project wiki. Use in any project with wiki/index.md when the user adds or points to a new source and wants it taken in, summarised or filed.
+---
+
+# Ingest a source into the wiki
+
+1. Keep the source as raw: save it under the project's raw-source location from `wiki/SCHEMA.md` if it isn't already there. Never edit it afterwards.
+2. Read it, or delegate the reading for long sources and ask for a distilled report with quotes and locations. Tell the user the 3–5 key takeaways and anything that contradicts the wiki.
+3. Write or update a summary page for the source (as the schema says), with a link to the raw file.
+4. Update every page the source affects: entities, concepts, decisions, comparisons. One source often touches 5–15 pages; touch only the ones with real new facts.
+5. Add contradictions to the affected pages' `## Open conflicts`, quoting both sides.
+6. Add new pages to `wiki/index.md` and update summaries whose meaning changed.
+7. Append to `wiki/log.md`: `## [YYYY-MM-DD] ingest | <source title>` with one bullet per page touched.
+8. Ingest one source at a time with the user watching, unless they ask for a batch.
+
+Good answers to the user's questions can be filed back too: if a query answer will be useful again (a comparison, an analysis), save it as a page, index it, and log `query | <title>`.
+~~~~
+
+## `~/.claude/skills/wiki-lint/SKILL.md (W1)`
+
+~~~~markdown
+---
+name: wiki-lint
+description: Health-check a project wiki against its raw sources and itself. Use when the user asks to check, refresh or clean up the wiki, before a milestone, or about weekly on active projects.
+---
+
+# Lint the wiki
+
+Report first. Fix only mechanical problems without asking; facts change only with the user's confirmation.
+
+## Checks
+1. Raw vs wiki: for each raw source in `wiki/SCHEMA.md`, sample the facts that pages cite and confirm they still match. List raw files changed since the citing page's `updated:` date.
+2. Links: every relative link in `wiki/**/*.md` resolves.
+3. Index: every page is listed in `wiki/index.md`, and every listed page exists (no orphans, no dead entries).
+4. Staleness: pages on active topics whose `updated:` date is older than 14 days.
+5. Gaps: concepts mentioned on several pages that have no page of their own; missing cross-links.
+6. Conflicts: collect every `## Open conflicts` item into one list for the user.
+7. Privacy: grep for secrets, tokens, emails, phone numbers and personal IDs.
+8. Size: `wiki/index.md` over ~100 lines, or any page over ~200 lines, gets a proposal to split it.
+9. Project-specific checks listed in `wiki/SCHEMA.md`.
+
+Delegate the reading and the scripted checks when the harness supports subagents.
+
+## Output
+A table: check, page, problem, proposed fix, with mechanical fixes (links, index entries) marked. After the user says yes, apply them, then log `## [YYYY-MM-DD] lint | <n> findings, <m> fixed`.
+~~~~
+
+## `~/.claude/hooks/wiki_session_start.py (W1)`
+
+~~~~python
+"""SessionStart hook (Claude Code; also usable by Codex): load a project wiki into context.
+
+If <project>/wiki/index.md exists, print it, the schema path, and the last five wiki/log.md
+entries. Prints nothing otherwise. Project dir: CLAUDE_PROJECT_DIR, else the hook's stdin
+"cwd", else the current directory.
+"""
+import json
+import os
+import re
+import sys
+
+
+def project_dir():
+    env = os.environ.get("CLAUDE_PROJECT_DIR")
+    if env:
+        return env
+    try:
+        data = json.loads(sys.stdin.read() or "{}")
+        if data.get("cwd"):
+            return data["cwd"]
+    except ValueError:
+        pass
+    return os.getcwd()
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+wiki = os.path.join(project_dir(), "wiki")
+index = read(os.path.join(wiki, "index.md"))
+if not index.strip():
+    sys.exit(0)
+
+entries = re.split(r"(?m)^(?=## \[)", read(os.path.join(wiki, "log.md")))[1:]
+index = index[:12000]
+lines = index.strip().splitlines()
+if len(lines) > 150:
+    lines = lines[:150] + ["", "(index truncated at 150 lines: run the wiki-lint skill to split it)"]
+
+print("# Project wiki (auto-loaded by the wiki SessionStart hook)")
+print("Read wiki/SCHEMA.md before editing the wiki. Open only the pages the task needs. "
+      "Record confirmed facts with the wiki-record skill; raw sources win over pages.\n")
+print("\n".join(lines))
+print("\n# Last five wiki/log.md entries\n")
+tail = "".join(entries[-5:]).strip() or "(no entries)"
+if len(tail) > 8000:
+    tail = tail[-8000:] + "\n(log tail cut to 8 KB)"
+print(tail)
 ~~~~
