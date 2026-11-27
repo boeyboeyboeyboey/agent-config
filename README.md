@@ -1,86 +1,88 @@
 # Agent config
 
-My instructions, subagents and skills for [Claude Code](claude/CLAUDE.md) and [Codex](codex/AGENTS.md).
+Global instructions, subagents, hooks, and skills for [Claude Code](claude/CLAUDE.md), [Codex](codex/AGENTS.md), and [Antigravity](antigravity/boey-agent-config/rules/AGENTS.md).
 
-## What the setup fixes
+## What the rules fix
 
-Most rules here exist because an agent got something wrong by default.
-
-- **Agents agree too easily**: They're told to be blunt, sanity-check requests, and say so before building a bad idea.
-- **The main model is the expensive one**: It plans, decides and reviews; cheaper subagents do the searching, reading, editing and test runs.
-- **Agents are bad judges of their own work**: Delegated changes get read before they're reported done, and anything visual or logic-heavy goes to a separate reviewer.
-- **Agents make up what sources say**: Any claim about a doc, brief or codebase needs an exact quote and location, and guesses are labelled as guesses.
-- **AI writing is padded:** A short writing section asks for the answer first and bans filler; a `writing` skill holds the full phrase and word lists for longer documents.
-- **Agents act without asking**: Every commit, push, merge or branch switch needs a yes in chat, and secrets never get printed or committed.
-
-Both setups share these rules, but differ in which models do the work.
+- Agreeing too fast: agents must be blunt, check requests for flaws or hidden costs before acting, and state a better approach when one exists.
+- Expensive main models doing busywork: planning, decisions, and final review stay on the main model while cheaper subagents handle searches, file reads, scoped edits, and commands.
+- Weak self-review: delegated diffs are checked against the plan before reporting done, and visual, spatial, logic, shared-code, or larger (~80+ lines) changes go to an independent reviewer.
+- Unverified claims: statements about a brief, document, or codebase require an exact quote and location (or `file:line` for code), with inferences labelled as inferences.
+- Padded AI prose: a writing rule bans stock phrases, recap endings, and bold lead-in lists, backed by a `writing` skill for documents, READMEs, and slides.
+- Unapproved Git or secret leaks: state-changing Git commands require explicit approval in chat, and secrets are never printed or committed.
 
 ## Claude Code
 
-| Agent | Model | Does |
+| Role | Model and effort | Scope |
 | --- | --- | --- |
-| Main | Your pick | Plans, makes decisions, reviews |
-| `scout` | Haiku | Finds and reads files, docs and web pages |
-| `worker` | Haiku | Edits from an exact spec, runs builds and tests |
-| `senior` | Sonnet | Bounded work that needs judgment: UI polish, debugging, writing |
-| `reviewer` | Sonnet | Reviews changes it didn't make; never edits |
+| Main | Your pick | Planning, decisions, final review |
+| `scout` | `haiku`, `medium` | Read-only search, reading files and PDFs, web lookup, log summaries |
+| `worker` | `haiku`, `medium` | Scoped edits from a spec, builds, and tests |
+| `senior` | `sonnet`, `high` | Bounded work needing judgment (UI polish, debugging); 45-turn cap |
+| `reviewer` | `sonnet`, `high` | Independent fixed-checklist review; never edits |
 
-Skills: [handover](claude/skills/handover/SKILL.md) (hand off to a fresh chat), [init-project](claude/skills/init-project/SKILL.md) (draft a project `CLAUDE.md`), [citation-audit](claude/skills/citation-audit/SKILL.md) (check citations before submitting), [slides](claude/skills/slides/SKILL.md) (read and write decks), [writing](claude/skills/writing/SKILL.md) (style rules for documents, pages and slides).
+Skills in [claude/skills/](claude/skills/): [handover](claude/skills/handover/SKILL.md), [init-project](claude/skills/init-project/SKILL.md), [citation-audit](claude/skills/citation-audit/SKILL.md), [slides](claude/skills/slides/SKILL.md) (with [slide_inventory.py](claude/skills/slides/scripts/slide_inventory.py)), [writing](claude/skills/writing/SKILL.md), and the four `wiki-*` skills.
 
-Also in [`claude/`](claude/): a [frontend rule](claude/rules/frontend.md) and a [settings example](claude/settings.example.json) that prompts before destructive Git commands. This runs on Claude Pro with no extra paid usage.
-
-One known gap: a trailing force flag (`git push origin main --force`) gets past the settings patterns, so only the written rule catches it.
+[claude/rules/frontend.md](claude/rules/frontend.md) covers layout, responsive, and 3D checks. [claude/settings.example.json](claude/settings.example.json) prompts before destructive Git commands, disables commit and PR attribution, and runs [wiki_session_start.py](claude/hooks/wiki_session_start.py) on `SessionStart`. A trailing flag (`git push origin main --force`) misses the prefix patterns in `settings.example.json` and relies on the written rule. Runs on Claude Pro with no extra paid usage.
 
 ## Codex
 
-| Agent | Model | Does |
+| Role | Model and effort | Scope |
 | --- | --- | --- |
-| Main | Sol `medium` | Plans, makes decisions, reviews |
-| Subagents | Luna | Search, commands, scoped edits, routine review |
-| | Terra | Visual and app work, longer drafts |
-| | Sol | Complex engineering, architecture, hard review |
-| | Astra | Rare read-only critique, only with approval |
+| Main | `gpt-6.2-sol`, `medium` | Planning, decisions, final review |
+| `Luna` | `gpt-6-luna`, `xhigh` / `max` | Search, commands, routine checks (`xhigh`); scoped edits and routine review (`max`) |
+| `Terra` | `medium` | Visual app work, screenshot checks, and longer drafts |
+| `Sol` | `gpt-6.1-sol`, `medium` / `high` | Complex engineering, architecture, and hard code review |
+| `Astra` | `low` (approval-only) | Rare read-only critique when an unresolved assumption risks major rework |
 
-Also in [`codex/`](codex/): a [config example](codex/config.example.toml), [Git rules](codex/rules/default.rules) with [test cases](verification/git-policy-cases.json), and [skills](codex/skills/) for handovers, project setup, citation audits and writing.
+[codex/config.example.toml](codex/config.example.toml) raises `project_doc_max_bytes` to `65536`, sets `[agents]` defaults (`gpt-6-luna`, `high`, max depth 1, max 6 concurrent threads), and registers [wiki_session_start.py](codex/hooks/wiki_session_start.py) on `SessionStart`. [codex/rules/default.rules](codex/rules/default.rules) prompts on mutating Git commands outside the sandbox and is tested against [verification/git-policy-cases.json](verification/git-policy-cases.json); arbitrary `-C` or `-c` flags before the subcommand and shell-wrapped chains fall back to the written Git policy.
+
+Skills in [codex/skills/](codex/skills/): [handover](codex/skills/handover/SKILL.md), [project-agent-setup](codex/skills/project-agent-setup/SKILL.md), [citation-audit](codex/skills/citation-audit/SKILL.md), [writing](codex/skills/writing/SKILL.md), and the four `wiki-*` skills.
+
+## Antigravity
+
+Packaged as a self-contained plugin at [antigravity/boey-agent-config/](antigravity/boey-agent-config/) for `~/.gemini/config/plugins/boey-agent-config/`.
+
+| Role | Model and effort | Scope |
+| --- | --- | --- |
+| Main | Your pick | Architecture, planning, decisions, final review |
+| `research` (built-in) | `flash` | Read-only codebase search, reading 3+ files, doc and log summaries |
+| `browser` (built-in) | `flash` | Live web pages, UI interaction, console and visual QA |
+| `self` (built-in) | `flash` / `inherit` / `pro` | Mechanical 1-3 file edits and checks (`flash`); bounded judgment (`inherit` or `pro`) |
+| `reviewer` (custom) | `inherit` or `pro` | Fixed-checklist review in [reviewer.md](antigravity/boey-agent-config/agents/reviewer.md); reports `PASS`, `FAIL`, or `INCOMPLETE` and never edits |
+
+[hooks.json](antigravity/boey-agent-config/hooks.json) registers two Python hooks:
+
+- [git_guard.py](antigravity/boey-agent-config/hooks/git_guard.py) (`PreToolUse` on `run_command`) splits chained commands, skips global Git options (`-C`, `-c`, `--git-dir`, `--work-tree`, `--namespace`, `--no-pager`), and returns `force_ask` on mutating Git subcommands so cached approvals cannot skip confirmation.
+- [wiki_session_start.py](antigravity/boey-agent-config/hooks/wiki_session_start.py) (`SessionStart`) injects `wiki/index.md` and the last five `wiki/log.md` entries into the session when a project has a wiki.
+
+Rules live in [AGENTS.md](antigravity/boey-agent-config/rules/AGENTS.md) and [frontend.md](antigravity/boey-agent-config/rules/frontend.md). Skills in [antigravity/boey-agent-config/skills/](antigravity/boey-agent-config/skills/) match the Claude set (`handover`, `init-project`, `citation-audit`, `slides` with [slide_inventory.py](antigravity/boey-agent-config/skills/slides/scripts/slide_inventory.py), `writing`, and the four `wiki-*` skills), adapted for Antigravity tool names (`read_file`, `research`, `self`).
 
 ## Project wiki
 
-Long projects lose context between sessions: each new chat re-reads raw files or relies on a handover file that goes stale. Both setups use Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern instead. The agent keeps a `wiki/` folder of short, linked markdown pages built from the project's raw sources, so knowledge builds up instead of being rediscovered. The gist calls the wiki "a persistent, compounding artifact".
+Ongoing projects keep a `wiki/` folder built on Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern so session knowledge accumulates instead of going stale in one-off handover files.
 
-Each ongoing project gets three files in `wiki/`:
-
-| File | Holds |
+| File | Purpose |
 | --- | --- |
-| `index.md` | Catalog of pages, read first every session; kept under ~100 lines |
-| `log.md` | Append-only history, one `## [YYYY-MM-DD] <ingest\|decision\|update\|query\|lint> \| <title>` entry per change |
-| `SCHEMA.md` | The project's raw sources, page types, which page owns which kind of fact, and project rules |
+| `wiki/index.md` | Page catalog read at session start, kept under ~100 lines |
+| `wiki/log.md` | Append-only history with `## [YYYY-MM-DD] <ingest\|decision\|update\|query\|lint> \| <title>` entries |
+| `wiki/SCHEMA.md` | Raw sources, page types, ownership table, and project wiki rules |
 
-Rules added on top of the gist:
+Rules across all three setups:
 
-- Raw sources win. When a page disagrees with its source, the page gets fixed; the source is never edited.
-- In wiki projects a handover is a log entry with `Next:` bullets, not a new file.
-- The main agent reads and records. Subagents get page paths and report facts back.
-- Scratch folders and one-off tasks get no wiki. Existing projects are ported only on request.
+- Raw sources win over wiki pages. Fix the page on any conflict and never edit raw sources to match summaries.
+- Handovers in wiki projects go in `wiki/log.md` with `Next:` bullets rather than creating separate handover files.
+- The main agent reads and updates `wiki/`. Subagents receive page paths and report new facts back.
+- Scratch folders and one-off tasks get no wiki. Existing projects are ported only when asked.
 
-### What's global and what's per project
+All three tools install the four global skills (`wiki-init`, `wiki-record`, `wiki-ingest`, `wiki-lint`) and a `SessionStart` hook (`wiki_session_start.py`). Project `wiki/` folders are created per repo by `wiki-init` and never stored here. The `claude/` and `codex/` wiki skill files are identical; `antigravity/` adapts `wiki-init` and `wiki-ingest` wording for `AGENTS.md`, `init-project`, and ASCII arrows.
 
-Global (installed once, in both `claude/` and `codex/`):
+## Installing
 
-- Four skills: `wiki-init` (set up a project's wiki), `wiki-record` (record a confirmed fact or decision and log it), `wiki-ingest` (turn a new source into pages), `wiki-lint` (check pages against sources, links, orphans and staleness). The Claude and Codex copies are identical, so one `SCHEMA.md` works for both tools.
-- A SessionStart hook ([`wiki_session_start.py`](claude/hooks/wiki_session_start.py)) that prints `wiki/index.md` and the last five log entries when a session starts, and nothing in folders without a wiki. It's the one part that runs automatically; the rest are instructions. Subagents don't get it, which is why they're briefed with page paths.
-- A "Project wiki" section in `CLAUDE.md` and `AGENTS.md`, plus wiki steps in the `handover`, `init-project` and `project-agent-setup` skills.
+Each tool has an interactive install prompt that inspects existing files read-only, asks which modules you want, and waits for approval before backing up or writing anything:
 
-Per project (created by `wiki-init`, never in this repo): the `wiki/` folder and its pages.
+- Claude Code: paste [claude/install-prompt.md](claude/install-prompt.md) into a Claude Code session.
+- Codex: paste [codex/install-prompt.md](codex/install-prompt.md) into a Codex session.
+- Antigravity: paste [antigravity/install-prompt.md](antigravity/install-prompt.md) into an Antigravity session, or copy [antigravity/boey-agent-config/](antigravity/boey-agent-config/) directly to `~/.gemini/config/plugins/boey-agent-config/`.
 
-Optional per-project add-on: a PreToolUse hook that blocks Write and Edit on raw source files, so the agent can only change wiki pages. It's worth adding when raw files are records you never want rewritten.
-
-To keep the two skill copies in sync, run `diff -r claude/skills/wiki-init codex/skills/wiki-init` (and the same for the other three) after editing either.
-
-## Using it
-
-For Claude Code, paste [install-prompt.md](claude/install-prompt.md) into a session. It shows a plan and waits for your approval before writing anything.
-For Codex, paste the [Codex install prompt](codex/install-prompt.md) into a session to choose modules and approve the install plan.
-
-Why each model and effort level was picked, with sources: [docs/model-routing.md](docs/model-routing.md).
-
-[MIT license](LICENSE).
+Model selection rationale and sources: [docs/model-routing.md](docs/model-routing.md). [MIT license](LICENSE).

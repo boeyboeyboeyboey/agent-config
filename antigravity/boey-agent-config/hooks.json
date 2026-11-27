@@ -1,0 +1,25 @@
+{
+  "wiki-session-start": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python -I hooks/wiki_session_start.py",
+        "timeout": 15
+      }
+    ]
+  },
+  "git-safety-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I hooks/git_guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
