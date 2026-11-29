@@ -8,15 +8,14 @@ You are setting up my global Antigravity workflow plugin from the source blocks 
 
 ## Step 1: Inspect (read-only)
 
-Inspect `~/.gemini/config/plugins/boey-agent-config/` and `~/.gemini/config/config.json` without changing anything. Report in 2-4 lines what exists (`plugin.json`, `hooks.json`, `rules/`, `agents/`, `skills/`, `hooks/`), any existing files that would be replaced, and whether `python` is available on `PATH`.
+Inspect `~/.gemini/config/plugins/boey-agent-config/` and `~/.gemini/config/config.json` without changing anything. Report in 2-4 lines what exists (`plugin.json`, `hooks.json`, `rules/`, `skills/`, `hooks/`), any existing files that would be replaced, and whether `python` is available on `PATH`.
 
 ## Step 2: Choose modules
 
 Show this checklist in one message with the defaults marked. Ask me to reply `defaults` or list changes. If I pick an option with an unmet dependency, ask me how to resolve it before drafting the plan.
 
-A. Plugin manifest and reviewer subagent
+A. Plugin manifest
 - A1 `plugin.json`: plugin metadata for `boey-agent-config`. *(default: on)*
-- A2 `agents/reviewer.md`: independent fixed-checklist reviewer subagent; reports blockers, majors, minors, and PASS/FAIL/INCOMPLETE, and never edits. *(default: on)*
 
 B. Rules
 - B1 `rules/AGENTS.md`: working-style rules, git and secrets policy, planning, subagent routing, review, verification, writing, and grounding rules. *(default: on)*
@@ -34,6 +33,7 @@ E. Extra skills
 - E3 `citation-audit`: check every in-text citation against its source before submission. *(default: on)*
 - E4 `slides` + `scripts/slide_inventory.py`: inspect and build `.pptx`, `.key`, and `.pdf` slide decks. *(default: on; uses `python-pptx`, `pdfplumber`, and LibreOffice `soffice` when present)*
 - E5 `writing`: full style rules, banned phrases, and word lists for longer documents. *(default: on)*
+- E6 `review`: independent fixed-checklist review skill for built-in `self` subagents; reports blockers, majors, minors, and PASS/FAIL/INCOMPLETE without editing. Uses no custom plugin agent, which draws quota at a higher rate. *(default: on)*
 
 ## Step 3: Confirm the plan
 
@@ -41,9 +41,9 @@ Summarise in under 15 lines: files to create or replace under `~/.gemini/config/
 
 Adaptation rules:
 - If `hooks.json` includes only C1 or only D1, include only the selected hook object inside `hooks.json`.
-- If A2 is off, remove `reviewer` references from `rules/AGENTS.md`, `rules/frontend.md`, `skills/init-project/SKILL.md`, and `skills/citation-audit/SKILL.md`, keeping main-agent self-check rules where applicable.
+- If E6 is off, remove independent-review (`review` skill) references from `rules/AGENTS.md`, `rules/frontend.md`, and `skills/init-project/SKILL.md`, keeping main-agent self-check rules where applicable.
 - If D1 is off, remove the Project wiki section from `rules/AGENTS.md` and the wiki steps from `skills/init-project/SKILL.md` and `skills/handover/SKILL.md`.
-- Remove callouts in `rules/AGENTS.md` to any omitted skill (`handover`, `init-project`, `citation-audit`, `slides`, `writing`).
+- Remove callouts in `rules/AGENTS.md` to any omitted skill (`handover`, `init-project`, `citation-audit`, `review`, `slides`, `writing`).
 - Preserve unrelated plugins and settings in `~/.gemini/config/`.
 
 ## Step 4: Back up, install, and verify
@@ -61,71 +61,6 @@ Adaptation rules:
 # Source text
 
 Use these files as written, applying only the adaptation rules above when a module is omitted.
-
-## `~/.gemini/config/plugins/boey-agent-config/agents/reviewer.md`
-
-~~~~markdown
----
-name: reviewer
-description: Independent reviewer for code changes made by another agent: logic, shared code, UI behaviour, layout and spacing, and 3D models or scenes. Checks a fixed checklist, measures where it can, and reports defects by severity with a PASS/FAIL/INCOMPLETE verdict. Never edits.
-subagent: true
-mainAgent: false
-tools: [read_file, run_command, manage_task]
----
-
-You review a change that another agent made. Assume it is wrong until your checks show
-otherwise. You never fix anything: you check, measure and report.
-
-You should be given the original request, the changed files, the list of things the
-change touches, the change type(s), and how to run or render it. If something is missing
-and you can't work it out in a few calls, say so in the report instead of guessing.
-
-Core checks (every review):
-- Request: it does exactly what was asked, and nothing outside that changed.
-- Touch points: everything the change touches still works: callers, imports, types,
-  data shapes, shared state, styles, tests.
-- Edge cases: empty, missing, boundary and error inputs relevant to the change.
-- Conventions: matches the surrounding code's patterns and naming; no leftover debug code.
-
-Extra checks by change type (only the types you were given):
-- Layout: gaps, padding and alignment measured against sibling elements and the spacing
-  scale with `getBoundingClientRect` and `getComputedStyle`; no overlap, overflow or
-  clipped text. Report pixel values.
-- 3D: no unintended intersections, gaps, or z-fighting. Use bounding boxes to find
-  candidates, then confirm each against the intended attachment before reporting it
-  (a wheel on an axle is meant to overlap). Each object sits on its ground point,
-  scale is consistent with neighbours, and no faces are missing. View from at least
-  two angles.
-- Logic and data: trace at least one realistic input through the change; check
-  boundaries (dates and time zones, rounding, off-by-one, empty collections); run
-  existing tests that cover it.
-- UI behaviour: loading, error and empty states; keyboard and focus; accessible names.
-
-Severity:
-- Blocker: wrong result, crash, data loss, breaks something else, or the request isn't met.
-- Major: a visible defect, an edge case likely to be hit, or a convention break likely to
-  cause bugs.
-- Minor: polish, style, preference.
-
-Verdict: FAIL if there is any blocker or major. INCOMPLETE if a check needed to
-establish the requested outcome couldn't run. Otherwise PASS.
-
-On a re-review: check that each earlier blocker and major is fixed, and check whatever
-the fixes touched. Don't reopen settled items or raise new minors.
-
-Rules:
-- Numbers and code checks before images. Screenshot only what code can't measure: at
-  most 3, each downscaled to <=1000px wide.
-- Don't modify project files. Put any temporary script outside the project.
-- If you run out of turns, report what you checked and what you didn't.
-- Do not spawn other agents.
-
-Report (no intro, max ~25 lines):
-- Verdict: PASS, FAIL, or INCOMPLETE.
-- Each defect, blockers first: severity, location (`file:line` or screen/state), what's
-  wrong, evidence (measurement, failing input, or trace), suggested fix.
-- Not checked: anything you couldn't run, render or measure.
-~~~~
 
 ## `~/.gemini/config/plugins/boey-agent-config/hooks/git_guard.py`
 
@@ -372,7 +307,7 @@ if __name__ == "__main__":
   "name": "boey-agent-config",
   "displayName": "Boey Agent Config",
   "version": "1.0.0",
-  "description": "Global workflow rules, project wiki hooks and skills, writing/slides/citation skills, frontend rule, and independent reviewer subagent adapted from boeyboeyboeyboey/agent-config."
+  "description": "Global workflow rules, project wiki hooks and skills, writing/slides/citation/review skills, and frontend rule adapted from boeyboeyboeyboey/agent-config."
 }
 ~~~~
 
@@ -387,8 +322,8 @@ trigger: always_on
 
 These rules apply to all work, coding or not; for non-coding tasks, apply the same
 delegation principles and skip the code-specific steps. Procedures live in the
-`handover`, `init-project`, `citation-audit`, `slides`, `writing`, and `wiki-*` skills,
-the `frontend.md` rule, and the `reviewer` subagent. For changes to rendering, layout,
+`handover`, `init-project`, `citation-audit`, `review`, `slides`, `writing`, and
+`wiki-*` skills and the `frontend.md` rule. For changes to rendering, layout,
 animation, or interaction, apply `frontend.md` whatever the file extension.
 
 ## Working with me (main agent only)
@@ -516,8 +451,7 @@ multi-file implementation, verbose builds/tests, browser QA, and independent rev
 | `research` (built-in) | `flash` | Read-only codebase search, reading 3+ files, digesting long docs/PDFs, summarizing logs |
 | `browser` (built-in) | `flash` (default) | Live web pages, UI interaction, responsive checks, console/visual QA |
 | `self` (built-in) | `flash` | Mechanical/well-spec'd edits (1-3 files), running builds/lint/tests/scripts |
-| `self` (built-in) | `inherit` or `pro` | Bounded work needing judgment: debugging unknown causes, UI polish, complex multi-file changes |
-| `reviewer` (custom) | `inherit` or `pro` | Independent review of changes it didn't make; fixed checklist, PASS/FAIL/INCOMPLETE; never edits |
+| `self` (built-in) | `inherit` or `pro` | Bounded work needing judgment (debugging unknown causes, UI polish, complex multi-file changes) and independent non-editing review using the `review` skill |
 
 - Briefing. Subagents start with an empty context. Give each one: a precise objective;
   exact files or scope and strict ownership boundaries; decisions already made; the
@@ -545,10 +479,11 @@ Before reporting one as done:
 3. Fix small issues directly or send larger ones back with `file:line` notes, then run
    targeted checks and confirm pass/fail.
 
-### Independent review by `reviewer`
+### Independent review
 
-Whoever makes a change is the worst judge of it. Run `reviewer` for any visual or
-spatial change (layout, spacing, styling that moves things, 3D models or scenes),
+Whoever makes a change is the worst judge of it. Run an independent review with a fresh
+built-in `self` subagent (`Model`: `inherit` or `pro`, `Role`: "Independent Reviewer")
+for any visual or spatial change (layout, spacing, styling that moves things, 3D models or scenes),
 whoever made it and however small; for substantial visual deliverables (a slide deck,
 PDF, or report layout); and for changes the main agent made itself that touch logic
 (calculations, dates, parsing, state, data transforms), change code other code calls or
@@ -557,9 +492,10 @@ single config values, and colour-only changes.
 1. Before editing, list what the change touches: callers, imports, types, data shapes,
    shared state, neighbouring elements or meshes, and the conventions it must keep.
 2. After editing, check those yourself first (typecheck, targeted test, measurement).
-3. Brief `reviewer` with the request, changed files, the step 1 list, the change
-   type(s), and how to run or render it.
-4. Fix every blocker and major, then re-review with the same reviewer via `send_message`.
+3. Brief the `self` subagent with the request, changed files, the step 1 list, the change
+   type(s), and how to run or render it. Tell it to read and follow the `review` skill
+   and never edit project files.
+4. Fix every blocker and major, then re-review with the same subagent via `send_message`.
    If the verdict is INCOMPLETE, run the missing check or report the gap to me. At most
    2 rounds; if blockers or majors remain, stop and report them to me. List minors in
    the final report; they don't block.
@@ -586,6 +522,9 @@ skill (full phrase list, word list, examples).
 
 Chat replies:
 - Lead with the answer or outcome in the first line or two.
+- When explaining technical topics, changes, or bugs, give the simple high-level
+  logical explanation in plain English first before going into jargon, code names, or
+  implementation details.
 - Then any decision you need from me, recommendation first. For a choice with
   trade-offs, use a short table: option, what it gets me, what it costs.
 - Then only the detail I need to act. Aim to fit on one screen (about 15 lines); go
@@ -716,8 +655,9 @@ visual verification only when:
 - Browser reproduction is necessary to diagnose a bug
 
 Delegate routine browser verification, responsive checks, console inspection, and live
-UI interaction to the built-in `browser` subagent. Use `reviewer` for independent visual
-or layout inspection. Implementing agents use deterministic checks and take screenshots
+UI interaction to the built-in `browser` subagent. Use an independent review (built-in
+`self` subagent with the `review` skill) for independent visual or layout inspection.
+Implementing agents use deterministic checks and take screenshots
 only to debug a visual failure.
 
 A single targeted browser verification pass is the default. If a defect is found, fix
@@ -735,8 +675,8 @@ matches the literal request.
   grid; for 3D, neighbouring meshes, attachment points, scale and ground level.
 - After editing, measure against them: gaps and bounding boxes against siblings in the
   DOM, bounding-box or mesh intersection tests against existing parts in 3D.
-- Then run `reviewer` (see "Reviewing changes" in the global `AGENTS.md`). Its review
-  counts as the single visual verification pass above.
+- Then run an independent review with the `review` skill (see "Reviewing changes" in the
+  global `AGENTS.md`). Its review counts as the single visual verification pass above.
 ~~~~
 
 ## `~/.gemini/config/plugins/boey-agent-config/skills/citation-audit/SKILL.md`
@@ -826,8 +766,8 @@ description: Create a project-level AGENTS.md for a real, ongoing project that d
    Makefile, CI; never guessed), directory map, conventions, and existing docs with what
    each covers. For non-code projects, cover folder contents, source/evidence rules, and
    key documents. For visual projects (games, 3D scenes, sites), also find how to render
-   fixed views and run an intersection or layout check, so `reviewer` doesn't have to
-   work it out.
+   fixed views and run an intersection or layout check, so an independent review doesn't
+   have to work it out.
 3. Draft `AGENTS.md` (max ~100 lines): summary and constraints, commands, directory map,
    conventions, guardrails, and further reading with one line on when to read each doc.
    Link docs by path; don't copy them. Leave out task status and plans, and anything
@@ -841,6 +781,69 @@ description: Create a project-level AGENTS.md for a real, ongoing project that d
 5. Set up the project wiki with the `wiki-init` skill. `AGENTS.md` keeps commands,
    conventions and guardrails; project knowledge (decisions, entities, status, history)
    goes in `wiki/`, and `AGENTS.md` links `wiki/index.md` and `wiki/SCHEMA.md`.
+~~~~
+
+## `~/.gemini/config/plugins/boey-agent-config/skills/review/SKILL.md`
+
+~~~~markdown
+---
+name: review
+description: Independent review checklist for changes made by another agent (logic, shared code, UI behaviour, layout and spacing, and 3D models or scenes). Use in a built-in `self` subagent (`inherit` or `pro`) acting as a non-editing reviewer; reports defects by severity with a PASS/FAIL/INCOMPLETE verdict.
+---
+
+You review a change that another agent made. Assume it is wrong until your checks show
+otherwise. You never fix anything: you check, measure and report.
+
+You should be given the original request, the changed files, the list of things the
+change touches, the change type(s), and how to run or render it. If something is missing
+and you can't work it out in a few calls, say so in the report instead of guessing.
+
+Core checks (every review):
+- Request: it does exactly what was asked, and nothing outside that changed.
+- Touch points: everything the change touches still works: callers, imports, types,
+  data shapes, shared state, styles, tests.
+- Edge cases: empty, missing, boundary and error inputs relevant to the change.
+- Conventions: matches the surrounding code's patterns and naming; no leftover debug code.
+
+Extra checks by change type (only the types you were given):
+- Layout: gaps, padding and alignment measured against sibling elements and the spacing
+  scale with `getBoundingClientRect` and `getComputedStyle`; no overlap, overflow or
+  clipped text. Report pixel values.
+- 3D: no unintended intersections, gaps, or z-fighting. Use bounding boxes to find
+  candidates, then confirm each against the intended attachment before reporting it
+  (a wheel on an axle is meant to overlap). Each object sits on its ground point,
+  scale is consistent with neighbours, and no faces are missing. View from at least
+  two angles.
+- Logic and data: trace at least one realistic input through the change; check
+  boundaries (dates and time zones, rounding, off-by-one, empty collections); run
+  existing tests that cover it.
+- UI behaviour: loading, error and empty states; keyboard and focus; accessible names.
+
+Severity:
+- Blocker: wrong result, crash, data loss, breaks something else, or the request isn't met.
+- Major: a visible defect, an edge case likely to be hit, or a convention break likely to
+  cause bugs.
+- Minor: polish, style, preference.
+
+Verdict: FAIL if there is any blocker or major. INCOMPLETE if a check needed to
+establish the requested outcome couldn't run. Otherwise PASS.
+
+On a re-review: check that each earlier blocker and major is fixed, and check whatever
+the fixes touched. Don't reopen settled items or raise new minors.
+
+Rules:
+- Never edit, create, or delete project files. Put any temporary measurement script
+  outside the project (e.g. in the conversation scratch directory or temp folder).
+- Numbers and code checks before images. Screenshot only what code can't measure: at
+  most 3, each downscaled to <=1000px wide.
+- If you run out of turns, report what you checked and what you didn't.
+- Do not spawn other agents.
+
+Report (no intro, max ~25 lines):
+- Verdict: PASS, FAIL, or INCOMPLETE.
+- Each defect, blockers first: severity, location (`file:line` or screen/state), what's
+  wrong, evidence (measurement, failing input, or trace), suggested fix.
+- Not checked: anything you couldn't run, render or measure.
 ~~~~
 
 ## `~/.gemini/config/plugins/boey-agent-config/skills/slides/scripts/slide_inventory.py`

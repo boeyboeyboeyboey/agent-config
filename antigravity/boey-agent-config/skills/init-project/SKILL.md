@@ -10,8 +10,8 @@ description: Create a project-level AGENTS.md for a real, ongoing project that d
    Makefile, CI; never guessed), directory map, conventions, and existing docs with what
    each covers. For non-code projects, cover folder contents, source/evidence rules, and
    key documents. For visual projects (games, 3D scenes, sites), also find how to render
-   fixed views and run an intersection or layout check, so `reviewer` doesn't have to
-   work it out.
+   fixed views and run an intersection or layout check, so an independent review doesn't
+   have to work it out.
 3. Draft `AGENTS.md` (max ~100 lines): summary and constraints, commands, directory map,
    conventions, guardrails, and further reading with one line on when to read each doc.
    Link docs by path; don't copy them. Leave out task status and plans, and anything

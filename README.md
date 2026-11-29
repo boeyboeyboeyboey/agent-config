@@ -96,7 +96,10 @@ Antigravity's `invoke_subagent` tool selects one of four tier aliases rather tha
 | `flash` | Lighter, faster model for simple tasks |
 | `pro` | Larger model for complex work |
 
-Built-in subagents (`research`, `browser`, `self`) and the custom `reviewer` do not pin a model by themselves; they default to `inherit` unless the caller passes `Model`. [AGENTS.md](antigravity/boey-agent-config/rules/AGENTS.md) overrides that default so bulk work routes to `flash` while judgment-heavy work and review stay on `inherit` or `pro`.
+Built-in subagents (`research`, `browser`, `self`) do not pin a model by themselves; they default to `inherit` unless the caller passes `Model`. [AGENTS.md](antigravity/boey-agent-config/rules/AGENTS.md) overrides that default so bulk work routes to `flash` while judgment-heavy work and review stay on `inherit` or `pro`.
+
+> [!NOTE]
+> The Antigravity setup defines no custom or plugin subagents. Google's reply on Antigravity bug report [#1890](https://github.com/google-antigravity/antigravity-cli/issues/1890) says conversations run by a custom agent (`.agents/agents/*`, plugin agents, and their subagents) "are billed as custom-agent requests, which draw quota at a higher rate than the default agent", while built-in agents are unchanged. Independent review therefore runs as a built-in `self` subagent following the `review` skill.
 
 ### Subagents
 
@@ -105,14 +108,14 @@ Built-in subagents (`research`, `browser`, `self`) and the custom `reviewer` do 
 | Main | Your pick | Architecture, planning, decisions, final review |
 | `research` (built-in) | `flash` | Read-only codebase search, reading 3+ files, doc and log summaries |
 | `browser` (built-in) | `flash` | Live web pages, UI interaction, console and visual QA |
-| `self` (built-in) | `flash` / `inherit` / `pro` | Mechanical 1-3 file edits and checks (`flash`); bounded judgment (`inherit` or `pro`) |
-| `reviewer` (custom) | `inherit` or `pro` | Fixed-checklist review in [reviewer.md](antigravity/boey-agent-config/agents/reviewer.md); reports `PASS`, `FAIL`, or `INCOMPLETE` and never edits |
+| `self` (built-in) | `flash` / `inherit` / `pro` | Mechanical 1-3 file edits and checks (`flash`); bounded judgment and independent non-editing review via the `review` skill (`inherit` or `pro`) |
 
 ### Skills
 
 - [handover](antigravity/boey-agent-config/skills/handover/SKILL.md): write a handover file and kickoff prompt for a fresh session.
 - [init-project](antigravity/boey-agent-config/skills/init-project/SKILL.md): draft a project `AGENTS.md` and initialize `wiki/`.
 - [citation-audit](antigravity/boey-agent-config/skills/citation-audit/SKILL.md): verify every in-text citation against its source before submission.
+- [review](antigravity/boey-agent-config/skills/review/SKILL.md): independent fixed-checklist review run by a built-in `self` subagent; reports `PASS`, `FAIL`, or `INCOMPLETE` and never edits.
 - [slides](antigravity/boey-agent-config/skills/slides/SKILL.md) and [slide_inventory.py](antigravity/boey-agent-config/skills/slides/scripts/slide_inventory.py): inspect and build `.pptx`, `.key`, and `.pdf` slide decks.
 - [writing](antigravity/boey-agent-config/skills/writing/SKILL.md): style rules, banned phrases, and word lists for longer documents and slides.
 - [wiki-init](antigravity/boey-agent-config/skills/wiki-init/SKILL.md), [wiki-record](antigravity/boey-agent-config/skills/wiki-record/SKILL.md), [wiki-ingest](antigravity/boey-agent-config/skills/wiki-ingest/SKILL.md), [wiki-lint](antigravity/boey-agent-config/skills/wiki-lint/SKILL.md): global project wiki workflow skills.

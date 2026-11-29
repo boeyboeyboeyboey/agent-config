@@ -26,8 +26,9 @@ visual verification only when:
 - Browser reproduction is necessary to diagnose a bug
 
 Delegate routine browser verification, responsive checks, console inspection, and live
-UI interaction to the built-in `browser` subagent. Use `reviewer` for independent visual
-or layout inspection. Implementing agents use deterministic checks and take screenshots
+UI interaction to the built-in `browser` subagent. Use an independent review (built-in
+`self` subagent with the `review` skill) for independent visual or layout inspection.
+Implementing agents use deterministic checks and take screenshots
 only to debug a visual failure.
 
 A single targeted browser verification pass is the default. If a defect is found, fix
@@ -45,5 +46,5 @@ matches the literal request.
   grid; for 3D, neighbouring meshes, attachment points, scale and ground level.
 - After editing, measure against them: gaps and bounding boxes against siblings in the
   DOM, bounding-box or mesh intersection tests against existing parts in 3D.
-- Then run `reviewer` (see "Reviewing changes" in the global `AGENTS.md`). Its review
-  counts as the single visual verification pass above.
+- Then run an independent review with the `review` skill (see "Reviewing changes" in the
+  global `AGENTS.md`). Its review counts as the single visual verification pass above.

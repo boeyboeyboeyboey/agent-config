@@ -6,8 +6,8 @@ trigger: always_on
 
 These rules apply to all work, coding or not; for non-coding tasks, apply the same
 delegation principles and skip the code-specific steps. Procedures live in the
-`handover`, `init-project`, `citation-audit`, `slides`, `writing`, and `wiki-*` skills,
-the `frontend.md` rule, and the `reviewer` subagent. For changes to rendering, layout,
+`handover`, `init-project`, `citation-audit`, `review`, `slides`, `writing`, and
+`wiki-*` skills and the `frontend.md` rule. For changes to rendering, layout,
 animation, or interaction, apply `frontend.md` whatever the file extension.
 
 ## Working with me (main agent only)
@@ -135,8 +135,7 @@ multi-file implementation, verbose builds/tests, browser QA, and independent rev
 | `research` (built-in) | `flash` | Read-only codebase search, reading 3+ files, digesting long docs/PDFs, summarizing logs |
 | `browser` (built-in) | `flash` (default) | Live web pages, UI interaction, responsive checks, console/visual QA |
 | `self` (built-in) | `flash` | Mechanical/well-spec'd edits (1-3 files), running builds/lint/tests/scripts |
-| `self` (built-in) | `inherit` or `pro` | Bounded work needing judgment: debugging unknown causes, UI polish, complex multi-file changes |
-| `reviewer` (custom) | `inherit` or `pro` | Independent review of changes it didn't make; fixed checklist, PASS/FAIL/INCOMPLETE; never edits |
+| `self` (built-in) | `inherit` or `pro` | Bounded work needing judgment (debugging unknown causes, UI polish, complex multi-file changes) and independent non-editing review using the `review` skill |
 
 - Briefing. Subagents start with an empty context. Give each one: a precise objective;
   exact files or scope and strict ownership boundaries; decisions already made; the
@@ -164,10 +163,11 @@ Before reporting one as done:
 3. Fix small issues directly or send larger ones back with `file:line` notes, then run
    targeted checks and confirm pass/fail.
 
-### Independent review by `reviewer`
+### Independent review
 
-Whoever makes a change is the worst judge of it. Run `reviewer` for any visual or
-spatial change (layout, spacing, styling that moves things, 3D models or scenes),
+Whoever makes a change is the worst judge of it. Run an independent review with a fresh
+built-in `self` subagent (`Model`: `inherit` or `pro`, `Role`: "Independent Reviewer")
+for any visual or spatial change (layout, spacing, styling that moves things, 3D models or scenes),
 whoever made it and however small; for substantial visual deliverables (a slide deck,
 PDF, or report layout); and for changes the main agent made itself that touch logic
 (calculations, dates, parsing, state, data transforms), change code other code calls or
@@ -176,9 +176,10 @@ single config values, and colour-only changes.
 1. Before editing, list what the change touches: callers, imports, types, data shapes,
    shared state, neighbouring elements or meshes, and the conventions it must keep.
 2. After editing, check those yourself first (typecheck, targeted test, measurement).
-3. Brief `reviewer` with the request, changed files, the step 1 list, the change
-   type(s), and how to run or render it.
-4. Fix every blocker and major, then re-review with the same reviewer via `send_message`.
+3. Brief the `self` subagent with the request, changed files, the step 1 list, the change
+   type(s), and how to run or render it. Tell it to read and follow the `review` skill
+   and never edit project files.
+4. Fix every blocker and major, then re-review with the same subagent via `send_message`.
    If the verdict is INCOMPLETE, run the missing check or report the gap to me. At most
    2 rounds; if blockers or majors remain, stop and report them to me. List minors in
    the final report; they don't block.
@@ -205,6 +206,9 @@ skill (full phrase list, word list, examples).
 
 Chat replies:
 - Lead with the answer or outcome in the first line or two.
+- When explaining technical topics, changes, or bugs, give the simple high-level
+  logical explanation in plain English first before going into jargon, code names, or
+  implementation details.
 - Then any decision you need from me, recommendation first. For a choice with
   trade-offs, use a short table: option, what it gets me, what it costs.
 - Then only the detail I need to act. Aim to fit on one screen (about 15 lines); go
