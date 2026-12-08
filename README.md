@@ -4,7 +4,7 @@ Global instructions, subagents, hooks, and skills for [Claude Code](claude/CLAUD
 
 | Tool | Folder | Install | Git guard |
 | --- | --- | --- | --- |
-| Claude Code | [claude/](claude/) | [claude/install-prompt.md](claude/install-prompt.md) | `permissions.ask` in [settings.example.json](claude/settings.example.json) |
+| Claude Code | [claude/](claude/) | [claude/install-prompt.md](claude/install-prompt.md) | `permissions.ask` in [settings.json](claude/settings.json) |
 | Codex | [codex/](codex/) | [codex/install-prompt.md](codex/install-prompt.md) | `prefix_rule` in [default.rules](codex/rules/default.rules) |
 | Antigravity | [antigravity/](antigravity/) | [antigravity/install-prompt.md](antigravity/install-prompt.md) or plugin copy | [git_guard.py](antigravity/boey-agent-config/hooks/git_guard.py) (disabled in `hooks.json`) |
 
@@ -35,7 +35,8 @@ Global instructions, subagents, hooks, and skills for [Claude Code](claude/CLAUD
 
 - [handover](claude/skills/handover/SKILL.md): write a handover file and kickoff prompt for a fresh session.
 - [init-project](claude/skills/init-project/SKILL.md): draft a project `CLAUDE.md` and initialize `wiki/`.
-- [citation-audit](claude/skills/citation-audit/SKILL.md): verify every in-text citation against its source before submission.
+- [submissions](claude/skills/submissions/SKILL.md): track what graded or external work is judged on, keep a requirements register at `wiki/requirements.md`, and run coverage and citation checks before submission.
+- [review-changes](claude/skills/review-changes/SKILL.md): verification rules and how the main agent reviews subagent changes (main agent only).
 - [slides](claude/skills/slides/SKILL.md) and [slide_inventory.py](claude/skills/slides/scripts/slide_inventory.py): inspect and build `.pptx`, `.key`, and `.pdf` slide decks.
 - [writing](claude/skills/writing/SKILL.md): style rules, banned phrases, and word lists for longer documents and slides.
 - [wiki-init](claude/skills/wiki-init/SKILL.md), [wiki-record](claude/skills/wiki-record/SKILL.md), [wiki-ingest](claude/skills/wiki-ingest/SKILL.md), [wiki-lint](claude/skills/wiki-lint/SKILL.md): global project wiki workflow skills.
@@ -43,11 +44,13 @@ Global instructions, subagents, hooks, and skills for [Claude Code](claude/CLAUD
 ### Rules and settings
 
 - [claude/rules/frontend.md](claude/rules/frontend.md) defines layout, responsive, and 3D checks for UI changes.
-- [claude/settings.example.json](claude/settings.example.json) prompts before destructive Git commands, disables commit and PR attribution, and runs [wiki_session_start.py](claude/hooks/wiki_session_start.py) on `SessionStart`.
+- [claude/rules/wiki.md](claude/rules/wiki.md) loads only when a `wiki/` file is read.
+- [claude/output-styles/concise-plus.md](claude/output-styles/concise-plus.md) is the main-agent output style (concise chat replies and working rules). Subagents never load it.
+- [claude/settings.json](claude/settings.json) sets `outputStyle` to `Concise plus`, prompts before destructive Git commands, disables commit and PR attribution, and registers three hooks: [wiki_session_start.py](claude/hooks/wiki_session_start.py) on `SessionStart`, [wiki_stop_check.py](claude/hooks/wiki_stop_check.py) on `Stop` (blocks when wiki pages change without a `wiki/log.md` entry), and [md_style_lint.py](claude/hooks/md_style_lint.py) on `PostToolUse` for `Write`, `Edit`, and `MultiEdit` (lists writing-rule breaks in Markdown).
 - Targets Claude Pro with no extra paid usage.
 
 > [!NOTE]
-> A trailing flag (`git push origin main --force`) misses the prefix patterns in `settings.example.json` and relies on the written Git rule in `CLAUDE.md`.
+> A trailing flag (`git push origin main --force`) misses the prefix patterns in `settings.json` and relies on the written Git rule in `CLAUDE.md`.
 
 ---
 
@@ -148,7 +151,7 @@ Rules across all three setups:
 - The main agent reads and updates `wiki/`. Subagents receive page paths and report new facts back.
 - Scratch folders and one-off tasks get no wiki. Existing projects are ported only when asked.
 
-All three tools install the four global skills (`wiki-init`, `wiki-record`, `wiki-ingest`, `wiki-lint`) and a `SessionStart` hook (`wiki_session_start.py`). Project `wiki/` folders are created per repo by `wiki-init` and never stored here. The `claude/` and `codex/` wiki skill files are identical; `antigravity/` adapts `wiki-init` and `wiki-ingest` wording for `AGENTS.md`, `init-project`, and ASCII arrows.
+All three tools install the four global skills (`wiki-init`, `wiki-record`, `wiki-ingest`, `wiki-lint`) and a `SessionStart` hook (`wiki_session_start.py`). Claude Code also installs the `Stop` hook `wiki_stop_check.py`. Project `wiki/` folders are created per repo by `wiki-init` and never stored here. The `claude/` and `codex/` wiki skill files are identical; `antigravity/` adapts `wiki-init` and `wiki-ingest` wording for `AGENTS.md`, `init-project`, and ASCII arrows.
 
 ---
 
@@ -157,6 +160,7 @@ All three tools install the four global skills (`wiki-init`, `wiki-record`, `wik
 Each tool has an interactive install prompt that inspects existing files read-only, asks which modules you want, and waits for approval before backing up or writing anything:
 
 - Claude Code: paste [claude/install-prompt.md](claude/install-prompt.md) into a Claude Code session.
+- Claude Code full mirror: to reproduce the exact Claude setup on a fresh machine, paste the repo link into a fresh Claude session and ask for the full mirror install. The `full mirror` mode in [claude/install-prompt.md](claude/install-prompt.md) then copies the whole `claude/` config, including `settings.json`, the output style, rules, and hooks.
 - Codex: paste [codex/install-prompt.md](codex/install-prompt.md) into a Codex session.
 - Antigravity: paste [antigravity/install-prompt.md](antigravity/install-prompt.md) into an Antigravity session, or copy the plugin folder directly:
 

@@ -1,6 +1,6 @@
 ---
 name: senior
-description: Mid-cost agent for bounded work that needs judgment or taste. Use for complex multi-file changes from a spec, frontend/UI polish (CSS, animation, Three.js, shaders), non-trivial tests, focused debugging (including build or environment failures a worker couldn't fix), code or document review, visual QA against mockups, architecture summaries of tangled codebases, and polished writing — or when a scout/worker attempt came back shallow or failed.
+description: Mid-cost agent for bounded work that needs judgment or taste. Use only with a named trigger: an open design decision, debugging with an unknown cause (including build or environment failures a worker couldn't fix), visual or 3D taste work (frontend/UI polish, CSS, animation, Three.js, shaders, visual QA against mockups), a worker that failed the same slice twice, or a skill that calls for it (such as the submissions checks). Not for routine implementation (use worker) or independent review of a change (use reviewer).
 model: sonnet
 effort: high
 maxTurns: 45

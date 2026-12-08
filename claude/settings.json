@@ -1,0 +1,85 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "includeCoAuthoredBy": false,
+  "permissions": {
+    "ask": [
+      "Bash(git reset)",
+      "Bash(git reset *)",
+      "Bash(git rebase)",
+      "Bash(git rebase *)",
+      "Bash(git branch -D)",
+      "Bash(git branch -D *)",
+      "Bash(git worktree remove)",
+      "Bash(git worktree remove *)",
+      "Bash(git push --force)",
+      "Bash(git push --force *)",
+      "Bash(git push -f)",
+      "Bash(git push -f *)",
+      "Bash(git push --force-with-lease)",
+      "Bash(git push --force-with-lease *)",
+      "Bash(git clean -f)",
+      "Bash(git clean -f *)",
+      "Bash(git clean -fd)",
+      "Bash(git clean -fd *)",
+      "Bash(git commit)",
+      "Bash(git commit *)",
+      "Bash(git push)",
+      "Bash(git push *)",
+      "Bash(git pull)",
+      "Bash(git pull *)",
+      "Bash(git merge)",
+      "Bash(git merge *)",
+      "Bash(git stash)",
+      "Bash(git stash *)",
+      "Bash(git checkout)",
+      "Bash(git checkout *)",
+      "Bash(git switch)",
+      "Bash(git switch *)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/hooks/wiki_session_start.py\"; [ -f \"$f\" ] || exit 0; python3 -I \"$f\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/hooks/wiki_stop_check.py\"; [ -f \"$f\" ] || exit 0; python3 -I \"$f\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/hooks/md_style_lint.py\"; [ -f \"$f\" ] || exit 0; python3 -I \"$f\""
+          }
+        ]
+      }
+    ]
+  },
+  "outputStyle": "Concise plus",
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    }
+  }
+}

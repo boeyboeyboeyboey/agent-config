@@ -49,5 +49,5 @@ matches the literal request.
   grid; for 3D, neighbouring meshes, attachment points, scale and ground level.
 - After editing, measure against them: gaps and bounding boxes against siblings in the
   DOM, bounding-box or mesh intersection tests against existing parts in 3D.
-- Then run the `reviewer` (see "Reviewing changes" in the global CLAUDE.md). Its review
+- Then run the `reviewer` (see the `review-changes` skill). Its review
   counts as the single visual verification pass above.

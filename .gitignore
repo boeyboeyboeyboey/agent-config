@@ -1,2 +1,12 @@
 .DS_Store
 .local-handover/
+
+# Never mirror from ~/.claude
+backups/
+backup-*/
+*.bak-*
+__pycache__/
+hooks/state/
+.claude.json
+*telegram-token*
+*telegram-chat-id*
