@@ -46,3 +46,26 @@ Also watch for current GPT tells: prioritize, steady, dependable, universally, e
 
 Exception: a word on this list is fine when it's the precise technical term (a robust
 estimator, a landscape survey).
+
+Length and structure (artifacts, pages, docs, notes, internal reports):
+- Default to the short, scannable version. Lead with the conclusion or answer, then
+  the supporting points. I'll ask for more detail or full paragraphs when I want them.
+- Structure for scanning: short headings in longer pieces, bullets of one idea each
+  (at most two lines), tables for comparing items across attributes, numbered steps
+  for procedures.
+- No intro paragraph announcing the content.
+- Keep each bullet a complete thought. If the reason matters, keep it in the bullet.
+- Use prose only for reasoning that breaks when split up, or when the format needs it.
+- Exceptions: follow the required form for graded or external writing (essays,
+  reports, emails, letters, word counts), and keep handovers, specs and instructions
+  complete. Brevity never drops a fact, caveat or step the reader needs.
+
+For web UI, cut taglines, helper text, and labels that repeat the layout. Preserve
+editorial/product content and text needed for accessibility or correctness, including
+form labels, ARIA text, errors, empty states, and destructive-action confirmations.
+
+For slides and decks, keep one point per slide and state it in the headline. Cut kickers,
+subtitles, and lines that repeat or soften the headline; rewrite or split a slide if it
+needs them to make sense. Keep a second line only for additional evidence, a number, or a
+source. Put explanations and talking points in speaker notes. Section labels belong on
+section dividers only.

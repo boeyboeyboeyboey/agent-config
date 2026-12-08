@@ -27,12 +27,18 @@ wiki/
    - Page types: e.g. `decisions.md`, `glossary.md`, `<entity>/<slug>.md`, `history/`.
    - An ownership table: kind of fact → the page that owns it.
    - Project rules for pages: privacy limits, citation style, what never goes in the wiki (secrets, credentials, personal IDs).
+   - If the project has graded or external deliverables (coursework, an application, a client brief), read `~/.agents/skills/submissions/SKILL.md` once this file is written. It adds the requirements register and a Tier column to the raw-sources list.
 4. Write `wiki/index.md`: frontmatter `updated:`, one line of purpose, then sections listing every page as `[path](path): one-line summary`. Keep it under ~100 lines; it's loaded into every session.
 5. Write `wiki/log.md` with the heading, the entry format line `## [YYYY-MM-DD] <ingest|decision|update|query|lint> | <title>`, and a first entry `decision | Wiki created`.
 6. Create only the pages you have real content for. Every fact cites its source: a relative link to the raw file, or `(user, YYYY-MM-DD)`.
 7. Point the project's agent files at the wiki. Add this to the project CLAUDE.md and AGENTS.md (create AGENTS.md only if the project is used with Codex):
    > Project knowledge lives in `wiki/`. Read `wiki/index.md`, `wiki/SCHEMA.md` and the last five `wiki/log.md` entries before any task. Record confirmed facts with the wiki-record skill.
 8. In a Git repo, ask whether the wiki should be committed (the usual choice) or excluded via `.git/info/exclude`.
+
+## Porting an existing project
+- Move agent-written notes into pages losslessly, leave a one-line stub at each old path, and check every move with `python3 -I <this skill's folder>/scripts/lossless_check.py <backup-of-original> <destination pages...>` (it prints any line that didn't survive). Back up the originals first.
+- Files that scripts or scheduled jobs write stay where they are; the wiki links to them.
+- Old handovers go to `wiki/history/` or stay in place and are indexed there; current facts in them are reconciled into pages first.
 
 ## Page conventions
 - Frontmatter: `updated: YYYY-MM-DD`, plus `sources:` when the page summarises raw files.

@@ -7,7 +7,7 @@ description: Add a new source (document, page, dataset, brief, meeting notes, co
 
 1. Keep the source as raw: save it under the project's raw-source location from `wiki/SCHEMA.md` if it isn't already there. Never edit it afterwards.
 2. Read it, or delegate the reading for long sources and ask for a distilled report with quotes and locations. Tell the user the 3–5 key takeaways and anything that contradicts the wiki.
-3. Write or update a summary page for the source (as the schema says), with a link to the raw file.
+3. Write or update a summary page for the source (as the schema says), with a link to the raw file. If the source sets or advises on what a deliverable is judged on (brief, rubric, submission instructions, staff email or advice, feedback, model answer, senior's tip), also read `~/.agents/skills/submissions/SKILL.md` to give it a tier and update `wiki/requirements.md`.
 4. Update every page the source affects: entities, concepts, decisions, comparisons. One source often touches 5–15 pages; touch only the ones with real new facts.
 5. Add contradictions to the affected pages' `## Open conflicts`, quoting both sides.
 6. Add new pages to `wiki/index.md` and update summaries whose meaning changed.

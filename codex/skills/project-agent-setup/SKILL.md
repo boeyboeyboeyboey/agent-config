@@ -45,6 +45,6 @@ specific authorization.
 ## Project wiki
 
 After the AGENTS.md is approved, set up the project wiki with
-`~/.codex/skills/wiki-init/SKILL.md`. AGENTS.md keeps commands, conventions and
+`~/.agents/skills/wiki-init/SKILL.md`. AGENTS.md keeps commands, conventions and
 guardrails; project knowledge (decisions, entities, status, history) goes in `wiki/`, and
 AGENTS.md links `wiki/index.md` and `wiki/SCHEMA.md`.

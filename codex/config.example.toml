@@ -21,3 +21,22 @@ type = "command"
 command = "/usr/bin/python3 -I /Users/YOU/.codex/hooks/wiki_session_start.py"
 timeout = 30
 statusMessage = "Loading project wiki"
+
+# Wiki log check: blocks the stop when wiki pages changed without a wiki/log.md entry.
+[[hooks.Stop]]
+
+[[hooks.Stop.hooks]]
+type = "command"
+command = "/usr/bin/python3 -I /Users/YOU/.codex/hooks/wiki_stop_check.py"
+timeout = 30
+statusMessage = "Checking wiki log"
+
+# Markdown style lint: lists writing-rule breaks after each apply_patch edit.
+[[hooks.PostToolUse]]
+matcher = "^apply_patch$"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = "/usr/bin/python3 -I /Users/YOU/.codex/hooks/md_style_lint.py"
+timeout = 30
+statusMessage = "Checking Markdown style"

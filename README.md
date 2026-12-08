@@ -68,15 +68,18 @@ Global instructions, subagents, hooks, and skills for [Claude Code](claude/CLAUD
 
 ### Skills
 
+Installed to `~/.agents/skills/<name>/`, the user skills folder in the Codex docs. Earlier installs used `~/.codex/skills/`; move any old copy aside so a skill name is not loaded twice.
+
 - [handover](codex/skills/handover/SKILL.md): write a handover file and kickoff prompt for a fresh session.
 - [project-agent-setup](codex/skills/project-agent-setup/SKILL.md): draft a project `AGENTS.md` and initialize `wiki/`.
-- [citation-audit](codex/skills/citation-audit/SKILL.md): verify every in-text citation against its source before submission.
+- [submissions](codex/skills/submissions/SKILL.md): track what graded or external work is judged on and run coverage and citation checks before submission.
+- [review-changes](codex/skills/review-changes/SKILL.md): verification rules and how the main agent reviews subagent changes (main agent only).
 - [writing](codex/skills/writing/SKILL.md): style rules, banned phrases, and word lists for longer documents and slides.
 - [wiki-init](codex/skills/wiki-init/SKILL.md), [wiki-record](codex/skills/wiki-record/SKILL.md), [wiki-ingest](codex/skills/wiki-ingest/SKILL.md), [wiki-lint](codex/skills/wiki-lint/SKILL.md): global project wiki workflow skills.
 
 ### Config and rules
 
-- [codex/config.example.toml](codex/config.example.toml) raises `project_doc_max_bytes` to `65536`, sets `[agents]` defaults (`gpt-6-luna`, `high`, max depth 1, max 6 concurrent threads), and registers [wiki_session_start.py](codex/hooks/wiki_session_start.py) on `SessionStart`.
+- [codex/config.example.toml](codex/config.example.toml) raises `project_doc_max_bytes` to `65536`, sets `[agents]` defaults (`gpt-6-luna`, `high`, max depth 1, max 6 concurrent threads), and registers three hooks: [wiki_session_start.py](codex/hooks/wiki_session_start.py) on `SessionStart`, [wiki_stop_check.py](codex/hooks/wiki_stop_check.py) on `Stop`, and [md_style_lint.py](codex/hooks/md_style_lint.py) on `PostToolUse` for `apply_patch`. Codex requires you to review new hooks with `/hooks` in the CLI before they run.
 - [codex/rules/default.rules](codex/rules/default.rules) prompts on mutating Git commands outside the sandbox and is tested against [verification/git-policy-cases.json](verification/git-policy-cases.json).
 
 > [!NOTE]
@@ -153,7 +156,7 @@ Rules across all three setups:
 - The main agent reads and updates `wiki/`. Subagents receive page paths and report new facts back.
 - Scratch folders and one-off tasks get no wiki. Existing projects are ported only when asked.
 
-All three tools install the four global skills (`wiki-init`, `wiki-record`, `wiki-ingest`, `wiki-lint`) and a `SessionStart` hook (`wiki_session_start.py`). Claude Code and Antigravity also install the `Stop` hook `wiki_stop_check.py`. Project `wiki/` folders are created per repo by `wiki-init` and never stored here. The `claude/` and `codex/` wiki skill files are identical; `antigravity/` adapts `wiki-init` and `wiki-ingest` wording for `AGENTS.md`, `init-project`, and ASCII arrows.
+All three tools install the four global skills (`wiki-init`, `wiki-record`, `wiki-ingest`, `wiki-lint`) plus two hooks: `wiki_session_start.py` on `SessionStart` and `wiki_stop_check.py` on `Stop`. Project `wiki/` folders are created per repo by `wiki-init` and never stored here. The `claude/` and `codex/` wiki skills differ only where they point to `submissions` (Codex gives the `~/.agents/skills/` path) and in the `wiki-record` description; `antigravity/` adapts `wiki-init` and `wiki-ingest` wording for `AGENTS.md`, `init-project`, and ASCII arrows.
 
 ---
 
