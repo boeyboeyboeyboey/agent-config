@@ -117,16 +117,18 @@ Built-in subagents (`research`, `browser`, `self`) do not pin a model by themsel
 
 - [handover](antigravity/boey-agent-config/skills/handover/SKILL.md): write a handover file and kickoff prompt for a fresh session.
 - [init-project](antigravity/boey-agent-config/skills/init-project/SKILL.md): draft a project `AGENTS.md` and initialize `wiki/`.
-- [citation-audit](antigravity/boey-agent-config/skills/citation-audit/SKILL.md): verify every in-text citation against its source before submission.
+- [submissions](antigravity/boey-agent-config/skills/submissions/SKILL.md): track what graded or external work is judged on, keep a requirements register at `wiki/requirements.md`, and run coverage and citation checks before submission.
 - [review](antigravity/boey-agent-config/skills/review/SKILL.md): independent fixed-checklist review run by a built-in `self` subagent; reports `PASS`, `FAIL`, or `INCOMPLETE` and never edits.
+- [review-changes](antigravity/boey-agent-config/skills/review-changes/SKILL.md): verification rules and how the main agent reviews subagent changes (main agent only).
 - [slides](antigravity/boey-agent-config/skills/slides/SKILL.md) and [slide_inventory.py](antigravity/boey-agent-config/skills/slides/scripts/slide_inventory.py): inspect and build `.pptx`, `.key`, and `.pdf` slide decks.
 - [writing](antigravity/boey-agent-config/skills/writing/SKILL.md): style rules, banned phrases, and word lists for longer documents and slides.
-- [wiki-init](antigravity/boey-agent-config/skills/wiki-init/SKILL.md), [wiki-record](antigravity/boey-agent-config/skills/wiki-record/SKILL.md), [wiki-ingest](antigravity/boey-agent-config/skills/wiki-ingest/SKILL.md), [wiki-lint](antigravity/boey-agent-config/skills/wiki-lint/SKILL.md): global project wiki workflow skills.
+- [wiki-init](antigravity/boey-agent-config/skills/wiki-init/SKILL.md) (with [lossless_check.py](antigravity/boey-agent-config/skills/wiki-init/scripts/lossless_check.py)), [wiki-record](antigravity/boey-agent-config/skills/wiki-record/SKILL.md), [wiki-ingest](antigravity/boey-agent-config/skills/wiki-ingest/SKILL.md), [wiki-lint](antigravity/boey-agent-config/skills/wiki-lint/SKILL.md): global project wiki workflow skills.
 
 ### Rules and hooks
 
 - [AGENTS.md](antigravity/boey-agent-config/rules/AGENTS.md) and [frontend.md](antigravity/boey-agent-config/rules/frontend.md) hold the workflow, safety, writing, grounding, and UI/3D rules.
-- [hooks.json](antigravity/boey-agent-config/hooks.json) registers [wiki_session_start.py](antigravity/boey-agent-config/hooks/wiki_session_start.py) on `SessionStart` to inject `wiki/index.md` and the last five `wiki/log.md` entries when a project has a wiki.
+- [wiki.md](antigravity/boey-agent-config/rules/wiki.md) (`trigger: glob` for `wiki/**, **/wiki/**`) loads the project wiki rules when matching `wiki/` files are touched.
+- [hooks.json](antigravity/boey-agent-config/hooks.json) registers [wiki_session_start.py](antigravity/boey-agent-config/hooks/wiki_session_start.py) on `SessionStart` (injects `wiki/index.md` and the last five `wiki/log.md` entries when a project has a wiki) and [wiki_stop_check.py](antigravity/boey-agent-config/hooks/wiki_stop_check.py) on `Stop` (blocks when wiki pages change without a `wiki/log.md` entry).
 - [git_guard.py](antigravity/boey-agent-config/hooks/git_guard.py) (`PreToolUse` on `run_command`) detects destructive Git commands (`push --force/-f/--force-with-lease/--force-if-includes`, `reset --hard`, `clean -f/-fd`, `rebase`, `branch -D/-f/--force`, `worktree remove/prune`), including after `-C`/`-c`/`--no-pager`, in chained commands, or inside `sh`/`bash`/`zsh`/`cmd`/`powershell`/`pwsh` wrappers, and returns `force_ask`. Non-matching commands return `{"decision": "allow"}`.
 
 > [!WARNING]
@@ -151,7 +153,7 @@ Rules across all three setups:
 - The main agent reads and updates `wiki/`. Subagents receive page paths and report new facts back.
 - Scratch folders and one-off tasks get no wiki. Existing projects are ported only when asked.
 
-All three tools install the four global skills (`wiki-init`, `wiki-record`, `wiki-ingest`, `wiki-lint`) and a `SessionStart` hook (`wiki_session_start.py`). Claude Code also installs the `Stop` hook `wiki_stop_check.py`. Project `wiki/` folders are created per repo by `wiki-init` and never stored here. The `claude/` and `codex/` wiki skill files are identical; `antigravity/` adapts `wiki-init` and `wiki-ingest` wording for `AGENTS.md`, `init-project`, and ASCII arrows.
+All three tools install the four global skills (`wiki-init`, `wiki-record`, `wiki-ingest`, `wiki-lint`) and a `SessionStart` hook (`wiki_session_start.py`). Claude Code and Antigravity also install the `Stop` hook `wiki_stop_check.py`. Project `wiki/` folders are created per repo by `wiki-init` and never stored here. The `claude/` and `codex/` wiki skill files are identical; `antigravity/` adapts `wiki-init` and `wiki-ingest` wording for `AGENTS.md`, `init-project`, and ASCII arrows.
 
 ---
 

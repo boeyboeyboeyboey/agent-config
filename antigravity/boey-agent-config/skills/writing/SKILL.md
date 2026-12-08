@@ -1,6 +1,6 @@
 ---
 name: writing
-description: Style rules for documents, pages, reports, slides, READMEs and UI copy. Use whenever you write or edit text longer than a chat reply, and when reviewing writing for AI-sounding patterns.
+description: Load before writing or editing any document, page, report, essay, cover letter, email draft, slide text, README, wiki page or UI copy (any .md, .docx, .html or text file content longer than a chat reply), and when reviewing writing for AI-sounding patterns. Holds the full phrase list, word list and examples.
 ---
 
 # Writing
@@ -43,3 +43,16 @@ pivotal, landscape, crucial, enhance, foster, garner, showcase, underscore, high
 with, and "Additionally" to open a sentence. Rewrite the sentence plainly instead of
 swapping in a synonym. Exception: a word on this list is fine when it's the precise
 technical term (a robust estimator, a landscape survey).
+
+Length and structure (artifacts, pages, docs, notes, internal reports):
+- Default to the short, scannable version. Lead with the conclusion or answer, then
+  the supporting points. I'll ask for more detail or full paragraphs when I want them.
+- Structure for scanning: short headings in longer pieces, bullets of one idea each
+  (at most two lines), tables for comparing items across attributes, numbered steps
+  for procedures.
+- No intro paragraph announcing the content.
+- Keep each bullet a complete thought. If the reason matters, keep it in the bullet.
+- Use prose only for reasoning that breaks when split up, or when the format needs it.
+- Exceptions: follow the required form for graded or external writing (essays,
+  reports, emails, letters, word counts), and keep handovers, specs and instructions
+  complete. Brevity never drops a fact, caveat or step the reader needs.

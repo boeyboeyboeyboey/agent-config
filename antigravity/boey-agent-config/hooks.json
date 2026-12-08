@@ -8,6 +8,15 @@
       }
     ]
   },
+  "wiki-stop-check": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python -I hooks/wiki_stop_check.py",
+        "timeout": 10
+      }
+    ]
+  },
   "git-safety-guard": {
     "enabled": false,
     "PreToolUse": [

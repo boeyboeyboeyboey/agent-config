@@ -46,5 +46,5 @@ matches the literal request.
   grid; for 3D, neighbouring meshes, attachment points, scale and ground level.
 - After editing, measure against them: gaps and bounding boxes against siblings in the
   DOM, bounding-box or mesh intersection tests against existing parts in 3D.
-- Then run an independent review with the `review` skill (see "Reviewing changes" in the
-  global `AGENTS.md`). Its review counts as the single visual verification pass above.
+- Then run an independent review with the `review` skill (see the `review-changes`
+  skill). Its review counts as the single visual verification pass above.

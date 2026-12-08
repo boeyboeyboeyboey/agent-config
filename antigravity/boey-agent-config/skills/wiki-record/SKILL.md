@@ -1,6 +1,6 @@
 ---
 name: wiki-record
-description: Record a confirmed fact, decision, correction or progress update in the project wiki and log it. Use in any project with wiki/index.md whenever the user confirms or corrects something, approves wording or a design, finishes a milestone, or asks for a handover.
+description: Load before editing any file in wiki/ (by write_file, edit_file or a script), in any project with wiki/index.md, unless wiki-ingest or wiki-lint is already handling the edit. Records a confirmed fact, decision, correction or progress update on its owning page and logs it. Also use whenever the user confirms or corrects something, approves wording or a design, finishes a milestone, or asks for a handover.
 ---
 
 # Record in the wiki

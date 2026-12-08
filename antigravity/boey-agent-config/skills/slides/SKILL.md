@@ -1,6 +1,6 @@
 ---
 name: slides
-description: Read or make slides. Use whenever you need to look at, search, summarise or cite a slide deck or lecture PDF (.pptx, .key, .pdf), and whenever you write or edit slides.
+description: Load before opening, searching, summarising or citing any slide deck or lecture PDF (.pptx, .key, .pdf), and before writing or editing slides.
 ---
 
 ## Reading slides

@@ -2,5 +2,5 @@
   "name": "boey-agent-config",
   "displayName": "Boey Agent Config",
   "version": "1.0.0",
-  "description": "Global workflow rules, project wiki hooks and skills, writing/slides/citation/review skills, and frontend rule adapted from boeyboeyboeyboey/agent-config."
+  "description": "Global workflow rules, project wiki hooks and skills, writing/slides/submissions/review-changes/review skills, and frontend rule adapted from boeyboeyboeyboey/agent-config."
 }
